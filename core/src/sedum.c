@@ -59,6 +59,13 @@ void sed_clock_set(sed_state *s, int64_t new_utc, sed_effects *out)
 
 // ---- jobs ----
 
+static bool timer_is_fresh(const sed_state *s)
+{
+    const sed_timer *t = &s->timer[s->nav.timer];
+    return t->state == SED_TIMER_READY && t->length_s == t->default_s &&
+           s->alert[SED_MAX_ALARMS + s->nav.timer].state == SED_ALERT_NONE;
+}
+
 static sed_job view_job(const sed_state *s, sed_button b, bool held)
 {
     const sed_nav *n = &s->nav;
@@ -74,7 +81,7 @@ static sed_job view_job(const sed_state *s, sed_button b, bool held)
     case SED_APP_TIMERS: {
         bool runs = s->timer[n->timer].state == SED_TIMER_RUNNING;
         if (b == SED_BTN_SET) return held ? JOB_SETTINGS : s->timer[n->timer].state == SED_TIMER_READY ? JOB_EDIT : JOB_NONE;
-        if (b == SED_BTN_MINUS) return held ? JOB_RESET : JOB_NEXT_TIMER;
+        if (b == SED_BTN_MINUS) return !held ? JOB_NEXT_TIMER : timer_is_fresh(s) ? JOB_NONE : JOB_RESET;
         return held ? JOB_NONE : runs ? JOB_PAUSE : JOB_START;
     }
     default: {
@@ -97,7 +104,11 @@ sed_job sed_job_for(const sed_state *s, sed_button b, bool held)
         [SED_MODE_EDIT] = {JOB_BACK, JOB_MORE, JOB_LESS, JOB_OK},
         [SED_MODE_CONFIRM] = {JOB_NO, JOB_NONE, JOB_NONE, JOB_YES},
     };
-    return (sed_job)jobs[s->nav.mode][b];
+    sed_job job = (sed_job)jobs[s->nav.mode][b];
+    uint8_t fields[MAX_FIELDS];
+    if (s->nav.mode == SED_MODE_LIST && (job == JOB_UP || job == JOB_DOWN) && sed_form_fields(s, fields) < 2) return JOB_NONE;
+    if (s->nav.mode == SED_MODE_EDIT && sed_field_at_limit(s, job == JOB_MORE ? 1 : job == JOB_LESS ? -1 : 0)) return JOB_NONE;
+    return job;
 }
 
 bool sed_job_repeats(sed_job job) { return job == JOB_MORE || job == JOB_LESS || job == JOB_UP || job == JOB_DOWN; }
@@ -320,6 +331,18 @@ static bool check_screen(sed_state *s, int64_t now, sed_effects *out)
 
 static int64_t earliest(int64_t a, int64_t b) { return a < b ? a : b; }
 
+int64_t sed_next_alert(const sed_state *s)
+{
+    int64_t t = SED_NEVER;
+    for (int i = 0; i < SED_TIMERS; i++)
+        if (s->timer[i].state == SED_TIMER_RUNNING) t = earliest(t, s->timer[i].end);
+    for (int i = 0; i < SED_ALERTS; i++)
+        if (s->alert[i].state == SED_ALERT_SNOOZED) t = earliest(t, s->alert[i].until);
+    if (t != SED_NEVER) t += s->correction;
+    int64_t alarm = sed_alarms_next(s, NULL);
+    return alarm == ALARM_NEVER ? t : earliest(t, alarm * 1000);
+}
+
 static void plan_next(const sed_state *s, int64_t now, sed_effects *out)
 {
     int64_t t = earliest(sed_alerts_next(s), earliest(idle_end(s), next_second(s, now)));
@@ -329,12 +352,9 @@ static void plan_next(const sed_state *s, int64_t now, sed_effects *out)
         pressed = true;
         t = earliest(t, s->press[b].at);
     }
-    for (int i = 0; i < SED_TIMERS; i++)
-        if (s->timer[i].state == SED_TIMER_RUNNING) t = earliest(t, s->timer[i].end);
     if (t != SED_NEVER) t += s->correction; // from steady to chip time
-
-    int64_t alarm = sed_alarms_next(s, NULL), period = update_period_s(s);
-    if (alarm != ALARM_NEVER) t = earliest(t, alarm * 1000);
+    t = earliest(t, sed_next_alert(s));
+    int64_t period = update_period_s(s);
     if (period) t = earliest(t, (sed_floor_div(sed_utc(s->now), period) + 1) * period * 1000);
     out->next_wake = t;
     out->sleep = pressed || s->ringing >= 0                  ? SED_SLEEP_AWAKE

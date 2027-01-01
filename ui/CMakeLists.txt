@@ -1,0 +1,23 @@
+# A plain library for the PC builds, and a component for ESP-IDF. Includes LVGL, limited by lv_conf.h.
+file(GLOB sources ${CMAKE_CURRENT_LIST_DIR}/src/*.c ${CMAKE_CURRENT_LIST_DIR}/fonts/*.c)
+include(${CMAKE_CURRENT_LIST_DIR}/../cmake/deps.cmake)
+sedum_get_lvgl()
+file(GLOB_RECURSE lvgl_sources ${LVGL_DIR}/src/*.c)
+list(FILTER lvgl_sources EXCLUDE REGEX "/src/(drivers|libs)/") # not used
+
+if(ESP_PLATFORM)
+    idf_component_register(SRCS ${sources} ${lvgl_sources} INCLUDE_DIRS include
+        PRIV_INCLUDE_DIRS src fonts . ${LVGL_DIR}/include ${LVGL_DIR} REQUIRES core)
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE LV_CONF_INCLUDE_SIMPLE)
+    set_source_files_properties(${lvgl_sources} PROPERTIES COMPILE_OPTIONS -w)
+else()
+    add_library(lvgl STATIC ${lvgl_sources})
+    target_include_directories(lvgl SYSTEM PUBLIC ${LVGL_DIR}/include ${LVGL_DIR})
+    target_include_directories(lvgl PUBLIC ${CMAKE_CURRENT_LIST_DIR})
+    target_compile_definitions(lvgl PUBLIC LV_CONF_INCLUDE_SIMPLE)
+    target_compile_options(lvgl PRIVATE -w -fno-sanitize=all)
+    add_library(sedum_ui STATIC ${sources})
+    target_include_directories(sedum_ui PUBLIC include PRIVATE src fonts)
+    target_link_libraries(sedum_ui PUBLIC sedum_core PRIVATE lvgl)
+    sedum_strict(sedum_ui)
+endif()

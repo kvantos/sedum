@@ -268,7 +268,7 @@ static void stopwatch_view(const sed_state *s, int64_t steady, sed_view *v)
 static void alert_view(const sed_state *s, sed_view *v)
 {
     static const char *const names[] = {N_("Timer 1"), N_("Timer 2"), N_("Timer 3")};
-    v->screen = SED_SCREEN_BIG;
+    v->screen = SED_SCREEN_ALERT;
     if (s->ringing >= SED_MAX_ALARMS) {
         sed_append(v->title, sizeof v->title, "%s", _(names[s->ringing - SED_MAX_ALARMS]));
         sed_append(v->big, sizeof v->big, "00:00");

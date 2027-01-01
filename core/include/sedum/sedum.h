@@ -205,6 +205,9 @@ size_t sed_record_write(const sed_state *s, sed_record id, uint8_t buf[SED_RECOR
 // A damaged or unknown record leaves the starting values in place and returns false.
 bool sed_record_read(sed_state *s, sed_record id, const uint8_t *buf, size_t size);
 
+// When the next alarm, timer or snooze is due, in chip ms, or SED_NEVER.
+int64_t sed_next_alert(const sed_state *s);
+
 // UTC seconds and steady ms for a chip time.
 int64_t sed_utc(int64_t chip_ms);
 int64_t sed_steady(const sed_state *s, int64_t chip_ms);

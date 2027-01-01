@@ -34,6 +34,7 @@ typedef enum { MSG_NONE, MSG_PAST, MSG_NO_DAY, MSG_NO_CLOCK, MSG_LAPS_FULL } sed
 
 int sed_form_fields(const sed_state *s, uint8_t fields[MAX_FIELDS]);
 void sed_field_open(sed_state *s, uint8_t field);
+bool sed_field_at_limit(const sed_state *s, int direction); // nothing more in this direction
 void sed_field_step(sed_state *s, int direction, int speed);
 void sed_field_ok(sed_state *s, sed_effects *out); // next part, or save
 void sed_field_confirmed(sed_state *s, sed_effects *out);

@@ -1,0 +1,201 @@
+#include "sedum/ui.h"
+
+#include <stdio.h>
+#include <string.h>
+
+#include "draw.h"
+
+static sed_layout layout;
+static lv_display_t *display;
+static uint8_t buffer[8 + SED_PICTURE_BYTES] __attribute__((aligned(4))); // LVGL puts a palette of 8 bytes first
+
+#ifdef SEDUM_UI_CHECK
+static struct {
+    int x1, y1, x2, y2;
+} placed[64];
+static int placed_count, faults;
+static char fault_text[128];
+
+static void fault(const char *what, const char *text)
+{
+    if (!faults++) snprintf(fault_text, sizeof fault_text, "%s: '%s'", what, text);
+}
+
+static void check_place(int x, int y, int w, int h, const char *text)
+{
+    if (x < 0 || y < 0 || x + w > SED_WIDTH || y + h > SED_HEIGHT) fault("cut off", text);
+    for (int i = 0; i < placed_count; i++)
+        if (x < placed[i].x2 && placed[i].x1 < x + w && y < placed[i].y2 && placed[i].y1 < y + h) fault("overlaps", text);
+    if (placed_count < 64) {
+        placed[placed_count].x1 = x, placed[placed_count].y1 = y;
+        placed[placed_count].x2 = x + w, placed[placed_count++].y2 = y + h;
+    }
+}
+
+static void check_characters(const lv_font_t *font, const char *text)
+{
+    for (uint32_t i = 0; text[i];) {
+        uint32_t c = 0;
+        unsigned char b = (unsigned char)text[i];
+        int n = b < 0x80 ? 1 : b < 0xE0 ? 2 : b < 0xF0 ? 3 : 4;
+        c = n == 1 ? b : b & (0xFFu >> (n + 1));
+        for (int k = 1; k < n; k++) c = c << 6 | ((unsigned char)text[i + (uint32_t)k] & 0x3F);
+        i += (uint32_t)n;
+        lv_font_glyph_dsc_t g;
+        if (c != '\n' && (!lv_font_get_glyph_dsc(font, &g, c, 0) || g.is_placeholder)) fault("missing character", text);
+    }
+}
+
+int sed_ui_faults(void) { return faults; }
+const char *sed_ui_fault_text(void) { return fault_text; }
+#else
+#define check_place(x, y, w, h, text) ((void)(h))
+#define check_characters(font, text) ((void)0)
+#endif
+
+static void flush(lv_display_t *d, const lv_area_t *area, uint8_t *pixels)
+{
+    (void)area;
+    (void)pixels;
+    lv_display_flush_ready(d);
+}
+
+static uint32_t no_time(void) { return 0; } // nothing is animated
+
+void sed_ui_init(const sed_layout *l)
+{
+    layout = *l;
+    lv_init();
+    lv_tick_set_cb(no_time);
+    display = lv_display_create(SED_WIDTH, SED_HEIGHT);
+    lv_display_set_color_format(display, LV_COLOR_FORMAT_I1);
+    lv_display_set_buffers(display, buffer, NULL, sizeof buffer, LV_DISPLAY_RENDER_MODE_FULL);
+    lv_display_set_flush_cb(display, flush);
+    lv_obj_t *screen = lv_screen_active();
+    lv_obj_set_style_bg_color(screen, lv_color_white(), 0);
+    lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, 0);
+    lv_obj_set_scrollable(screen, false);
+}
+
+int width_of(const lv_font_t *font, const char *text)
+{
+    // All our fonts have one width for every character, and LVGL's own function ignores a space at the end.
+    int n = 0;
+    for (const char *p = text; *p; p++) n += (*p & 0xC0) != 0x80;
+    return n * lv_font_get_glyph_width(font, font == &sedum_symbols ? 0xE000 : '0', 0);
+}
+
+void put(int x, int y, side align, const lv_font_t *font, const char *text, bool inverted)
+{
+    if (!text[0]) return;
+    int w = width_of(font, text);
+    if (align == CENTER) x -= w / 2;
+    if (align == RIGHT) x -= w;
+    check_place(x, y, w, font->line_height, text);
+    check_characters(font, text);
+    lv_obj_t *label = lv_label_create(lv_screen_active());
+    lv_label_set_long_mode(label, LV_LABEL_LONG_MODE_CLIP);
+    lv_label_set_text(label, text);
+    lv_obj_set_style_text_font(label, font, 0);
+    lv_obj_set_style_text_color(label, inverted ? lv_color_white() : lv_color_black(), 0);
+    if (inverted) {
+        lv_obj_set_style_bg_color(label, lv_color_black(), 0);
+        lv_obj_set_style_bg_opa(label, LV_OPA_COVER, 0);
+    }
+    lv_obj_set_pos(label, x, y);
+}
+
+int put_wrapped(int y, int max_height, const lv_font_t *font, const char *text)
+{
+    if (!text[0]) return 0;
+    int w = SED_WIDTH - 4 * MARGIN;
+    lv_point_t size;
+    lv_text_get_size(&size, text, font, 0, 0, w, LV_TEXT_FLAG_NONE);
+    check_characters(font, text);
+    check_place(2 * MARGIN, y, size.x, size.y > max_height ? SED_HEIGHT : size.y, text);
+    lv_obj_t *label = lv_label_create(lv_screen_active());
+    lv_obj_set_width(label, w);
+    lv_label_set_text(label, text);
+    lv_obj_set_style_text_font(label, font, 0);
+    lv_obj_set_style_text_align(label, LV_TEXT_ALIGN_CENTER, 0);
+    lv_obj_set_style_text_color(label, lv_color_black(), 0);
+    lv_obj_set_pos(label, 2 * MARGIN, y);
+    return size.y;
+}
+
+void put_box(int x, int y, int w, int h)
+{
+    lv_obj_t *box = lv_obj_create(lv_screen_active());
+    lv_obj_remove_style_all(box);
+    lv_obj_set_style_bg_color(box, lv_color_black(), 0);
+    lv_obj_set_style_bg_opa(box, LV_OPA_COVER, 0);
+    lv_obj_set_size(box, w, h);
+    lv_obj_set_pos(box, x, y);
+}
+
+const lv_font_t *fitting(const char *text, int width, const lv_font_t *const fonts[], int count)
+{
+    for (int i = 0; i < count; i++)
+        if (width_of(fonts[i], text) <= width) return fonts[i];
+    return fonts[count - 1];
+}
+
+// ---- shared by all screens ----
+
+static void draw_status(const sed_view *v, int y)
+{
+    char text[8];
+    int x = SED_WIDTH - MARGIN;
+    if (v->battery >= 0) {
+        snprintf(text, sizeof text, "%d%%", v->battery);
+        put(x, y, RIGHT, &sedum_text_14, text, v->battery_low);
+        x -= width_of(&sedum_text_14, text) + 3;
+    }
+    if (v->bluetooth) put(x, y + 1, RIGHT, &sedum_symbols, SYMBOL_BLUETOOTH, false), x -= 13;
+    if (v->wifi) put(x, y + 1, RIGHT, &sedum_symbols, SYMBOL_WIFI, false);
+}
+
+static void draw_bar(const sed_view *v)
+{
+    char text[64];
+    snprintf(text, sizeof text, "%s%s%s", v->time, v->date[0] ? " " : "", v->date);
+    put(MARGIN, 1, LEFT, &sedum_text_14, text, false);
+    draw_status(v, 1);
+    put_box(0, 16, SED_WIDTH, 1);
+}
+
+// Each corner has one line: the job of a short press, then a dot and the job of holding.
+static void draw_labels(const sed_view *v)
+{
+    for (int bottom = 0; bottom < 2; bottom++) {
+        char text[2][80] = {"", ""};
+        for (int b = 0; b < SED_BTN_COUNT; b++) {
+            if (layout.button[b].bottom != bottom) continue;
+            const char *press = v->label[b].press, *hold = v->label[b].hold;
+            snprintf(text[layout.button[b].right], sizeof text[0], "%s%s%s%s", press, press[0] && hold[0] ? " " : "",
+                     hold[0] ? "•" : "", hold);
+        }
+        const lv_font_t *font = &sedum_text_14;
+        if (width_of(font, text[0]) + width_of(font, text[1]) + 10 > SED_WIDTH) font = &sedum_text_12;
+        int y = bottom ? SED_HEIGHT - 1 - font->line_height : v->has_bar ? 19 : 1;
+        put(MARGIN, y, LEFT, font, text[0], false);
+        put(SED_WIDTH - MARGIN, y, RIGHT, font, text[1], false);
+    }
+}
+
+void sed_ui_draw(const sed_view *v, uint8_t *picture)
+{
+#ifdef SEDUM_UI_CHECK
+    placed_count = faults = 0;
+    fault_text[0] = 0;
+#endif
+    lv_obj_clean(lv_screen_active());
+    if (v->has_bar) draw_bar(v);
+    else draw_status(v, 1);
+    draw_labels(v);
+    draw_screen(v);
+    if (!picture) return;
+    lv_obj_invalidate(lv_screen_active());
+    lv_refr_now(display);
+    memcpy(picture, buffer + 8, SED_PICTURE_BYTES);
+}

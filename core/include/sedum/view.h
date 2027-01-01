@@ -3,9 +3,9 @@
 
 #include "sedum/sedum.h"
 
-typedef enum { SED_SCREEN_MAIN, SED_SCREEN_LIST, SED_SCREEN_EDIT, SED_SCREEN_BIG, SED_SCREEN_CONFIRM } sed_screen;
+typedef enum { SED_SCREEN_MAIN, SED_SCREEN_LIST, SED_SCREEN_EDIT, SED_SCREEN_BIG, SED_SCREEN_CONFIRM, SED_SCREEN_ALERT } sed_screen;
 
-#define SED_ROWS 5
+#define SED_ROWS 6
 #define SED_ROWS_LAPS 4 // laps shown at once
 
 typedef struct {

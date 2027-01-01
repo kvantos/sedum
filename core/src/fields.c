@@ -5,6 +5,7 @@
 #include "internal.h"
 #include "sedum/city.h"
 
+#define MAX_VOLUME 10
 #define DEFAULT_YEAR 2027 // shown while the clock has never been set
 
 static int wrap(int value, int step, int min, int max)
@@ -121,6 +122,11 @@ void sed_field_open(sed_state *s, uint8_t f)
     }
 }
 
+bool sed_field_at_limit(const sed_state *s, int direction)
+{
+    return s->nav.field == F_VOLUME && ((direction < 0 && s->nav.value[0] <= 0) || (direction > 0 && s->nav.value[0] >= MAX_VOLUME));
+}
+
 void sed_field_step(sed_state *s, int direction, int speed)
 {
     sed_nav *n = &s->nav;
@@ -151,7 +157,7 @@ void sed_field_step(sed_state *s, int direction, int speed)
         case F_ALARM_MONTH_DAY: v[0] = wrap(v[0], direction, 1, 31); break;
         case F_VOLUME: // stops at the ends, so that holding − is a sure way to mute
             v[0] += direction;
-            v[0] = v[0] < 0 ? 0 : v[0] > 10 ? 10 : v[0];
+            v[0] = v[0] < 0 ? 0 : v[0] > MAX_VOLUME ? MAX_VOLUME : v[0];
             break;
         default: v[p] = !v[p];
         }

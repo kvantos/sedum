@@ -13,6 +13,9 @@ ROOT = Path(__file__).resolve().parent.parent
 UTC = dt.timezone.utc
 CLDR = "https://raw.githubusercontent.com/unicode-org/cldr-json/{v}/cldr-json/cldr-dates-full/main/{l}/timeZoneNames.json"
 CLDR_VERSION = "49.1.0"
+MAX_NAME = 24  # longer names do not fit beside their label
+SHORTER = {("en", "Antarctica/DumontDUrville"): "Dumont d’Urville", ("fr", "America/St_Johns"): "St-Jean de Terre-Neuve",
+           ("ru", "Europe/Busingen"): "Бюзинген"}
 LANGUAGES = ["en", "ru", "fr", "es", "de"]  # in the order of sed_language
 T0 = int(dt.datetime(2027, 1, 1, tzinfo=UTC).timestamp())
 T1 = int(dt.datetime(2037, 1, 1, tzinfo=UTC).timestamp())
@@ -83,7 +86,7 @@ def check(args):
 def city_names(language, zones):
     """Translated names by zone. Two places of a region may get the same name; then both keep the English one."""
     if language == "en":
-        return [None] * len(zones)
+        return [SHORTER.get((language, z[0])) for z in zones]
     with urllib.request.urlopen(CLDR.format(v=CLDR_VERSION, l=language), timeout=60) as r:
         tree = json.load(r)["main"][language]["dates"]["timeZoneNames"]["zone"]
     names = []
@@ -91,7 +94,10 @@ def city_names(language, zones):
         node = tree
         for part in z[0].split("/"):
             node = node.get(part, {})
-        names.append(node.get("exemplarCity"))
+        # "Beulah, North Dakota" and "Beulah (Dakota du Nord)" are long, and the town alone is enough.
+        name = re.split(r", | \(", (node.get("exemplarCity") or "").replace("\u00AD", ""))[0]
+        names.append(SHORTER.get((language, z[0]), name) or None)
+    assert all(len(n or "") <= MAX_NAME for n in names), [n for n in names if len(n or "") > MAX_NAME]
     keys = [(z[1], n or z[2]) for z, n in zip(zones, names)]
     return [None if keys.count(k) > 1 or n == z[2] else n for k, n, z in zip(keys, names, zones)]
 
