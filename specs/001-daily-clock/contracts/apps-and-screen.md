@@ -6,8 +6,8 @@
 |------|---------|
 | name | shown as the title |
 | buttons | job for each button in its current state |
-| labels | a word of up to 8 letters per button, or none; a mark for a hold job |
-| view | the values to show, already formatted |
+| labels | a word of up to 12 letters per button in every language, or none; a mark for a hold job |
+| view | the values to show, already formatted and translated |
 | settings | a list of fields: name, type, range, current value; may be empty |
 
 Shared and never repeated in an app: top bar, button labels, settings and editing screen, alert screen, FUNCT

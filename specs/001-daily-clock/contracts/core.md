@@ -4,11 +4,12 @@ The core has no threads, no waiting, no memory allocation and no access to hardw
 
 ## Events (in)
 
-Every event carries `steady` and `utc` of its moment.
+Every event carries `at`: the clock chip's time in milliseconds at that moment. The core derives UTC and steady time
+from it, so the two can never disagree.
 
 | Event | Content |
 |-------|---------|
-| START | stored records, whether the clock time is known, reason for starting |
+| START | whether the clock time is known, and the reason: switched on, or unexpected restart. Stored records are loaded before |
 | BUTTON | button, pressed or released |
 | TIME | nothing; sent when a requested moment is reached |
 | CLIMATE | temperature and humidity, or absent |

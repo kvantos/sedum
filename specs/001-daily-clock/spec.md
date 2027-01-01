@@ -26,7 +26,9 @@ The device has four buttons on its side walls. This model applies to every story
 | SET | REFRESH | EDIT | EDIT | – | OK | STOP |
 | SET, held 3 s | Main settings | Alarm settings | Timer settings | – | – | – |
 
-In editing and settings, holding + increases quickly. "Held" means 1 second unless stated otherwise.
+Settings and alarm editing first show a list of fields: + and − move up and down, SET opens the field, FUNCT goes back.
+In an open field + and − change the value, SET accepts it, and holding + or − changes it quickly. "Held" means 1 second
+unless stated otherwise.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -227,6 +229,26 @@ again with the buttons.
 5. **Given** the device is off with its battery connected, **When** the user switches it on with SET, **Then** the
    time is correct.
 
+---
+
+### User Story 9 - Use it in my language (Priority: P2)
+
+The user switches the screens to their own language: English, Russian, French, Spanish or German.
+
+**Why this priority**: The device works in English, but short labels are the only instructions it has, so they should
+be in a language the user reads easily.
+
+**Independent Test**: Choose each language in turn, visit every screen, and check that all text is translated and
+nothing is cut off.
+
+**Acceptance Scenarios**:
+
+1. **Given** Main's settings, **When** the user opens Language, **Then** each language is listed by its own name, such
+   as Русский or Français.
+2. **Given** a language is chosen, **When** it is saved, **Then** every screen, label, weekday and place name uses it
+   at once, and still does after a restart.
+3. **Given** a text has no translation yet, **When** it is shown, **Then** it appears in English.
+
 ### Edge Cases
 
 - **Alarm in the skipped hour** (clocks go forward): it rings at the moment the clocks change.
@@ -242,6 +264,7 @@ again with the buttons.
 - **29 February**: a specific-date alarm accepts it only in leap years.
 - **No button pressed during editing**: after 2 minutes, the change is dropped and the app's screen returns.
 - **Sound volume at zero**: Main shows a mute mark; alerts still take over the screen.
+- **Alarm time passes while the device is switched off**: the alarm does not ring when the device is switched on again.
 - **Device restarts by itself**: alarms, settings and running timers continue. A timer that ended meanwhile alerts
   at once. The stopwatch returns to zero.
 - **Power off with timers running**: the confirmation says that running timers will be cancelled.
@@ -254,7 +277,7 @@ again with the buttons.
 **Main screen**
 
 - **FR-001**: Main MUST show time, date, temperature, humidity, daylight saving status of the home timezone, the
-  second timezone's time and place, and the next alarm. A snoozed alert counts as the next alarm and is marked as
+  second timezone's time and place, and the next alarm. With the 12-hour format, AM or PM is shown. A snoozed alert counts as the next alarm and is marked as
   snoozed.
 - **FR-002**: Main MUST update by itself at the chosen interval: every minute (default), every 5 minutes, or manual
   only.
@@ -292,7 +315,7 @@ again with the buttons.
 - **FR-018**: Holding SET for 3 seconds MUST open the settings of the current app. There MUST NOT be a global
   settings app.
 - **FR-019**: Main's settings MUST contain time, date, home and second timezone, 12/24-hour, °C/°F, date format and
-  first day of the week, followed by volume, update interval and power off.
+  first day of the week and language, followed by volume, update interval and power off.
 - **FR-020**: Alarm settings MUST contain the snooze length. Timer settings MUST contain the default length of each
   timer.
 - **FR-021**: Alarms, settings and timer defaults MUST survive restart, power off and an empty battery.
@@ -325,17 +348,26 @@ again with the buttons.
   MUST say that the list is full.
 - **FR-035**: Clock, timezone and daylight saving changes MUST NOT affect timers or the stopwatch.
 
+**Language**
+
+- **FR-036**: The screens MUST be available in English, Russian, French, Spanish and German.
+- **FR-037**: The language MUST be chosen in Main's settings, where each language is listed by its own name.
+- **FR-038**: Text without a translation MUST appear in English.
+- **FR-039**: Timezone places MUST be shown in the chosen language where a translation is known, otherwise in English.
+- **FR-040**: Translations MUST be kept in files that a person can correct without programming, and each file MUST
+  state whether a fluent speaker has checked it.
+
 **Power**
 
-- **FR-036**: The press that wakes the device MUST also do its job.
-- **FR-037**: Power off MUST need confirmation and MUST say that alarms will not ring while the device is off.
-- **FR-038**: The clock MUST keep the time while the device is off, as long as the battery is connected and not
+- **FR-041**: The press that wakes the device MUST also do its job.
+- **FR-042**: Power off MUST need confirmation and MUST say that alarms will not ring while the device is off.
+- **FR-043**: The clock MUST keep the time while the device is off, as long as the battery is connected and not
   empty.
 
 ### Key Entities
 
 - **Clock settings**: home timezone, second timezone, daylight saving mode for each, time format, date format,
-  temperature unit, first day of the week.
+  temperature unit, first day of the week, language.
 - **Device settings**: volume, screen update interval.
 - **Timezone**: region, place, normal offset from UTC, and the rule for when daylight saving starts and ends.
 - **Alarm**: time, repeat type with its weekdays, date or day of the month, and on/off state.
@@ -361,6 +393,7 @@ again with the buttons.
   battery lasts at least 14 days.
 - **SC-009**: Alarm times and daylight saving status are correct for every DST change in the built-in timezones
   over the next 10 years, compared with the public timezone database.
+- **SC-010**: In all five languages, no text on any screen is cut off or overlaps other text.
 
 ## Assumptions
 
@@ -374,7 +407,8 @@ again with the buttons.
 - **Charging** is not shown on the screen, because the first board does not tell the processor about it. The board's
   own charging light shows it.
 - **Sound only**: the first board has no vibration motor, so alerts use the speaker and the screen.
-- **Language**: screens are in English. Alarms and timers have no custom names.
+- **Language**: the device starts in English. The maintainer checks Russian. French, Spanish and German are unchecked
+  drafts until a fluent speaker corrects them. Alarms and timers have no custom names.
 - **Two added buttons** must be wired to the board before the hardware checks.
 
 ### Out of Scope
@@ -383,3 +417,4 @@ again with the buttons.
 - Wi-Fi time synchronization and any other network use.
 - The menu for changing the daylight saving mode by hand.
 - Boards other than the first one and the simulator.
+- Chinese, Japanese and Korean (a later feature with its own fonts).

@@ -155,3 +155,21 @@ GPIO 0, 1, 2, 5, 17 and 18 all belong to the group that works during deep sleep 
 - **Licence**: both use the SIL Open Font License 1.1. Their licence files are included, and the converted fonts get
   names of our own, because "Terminus Font" is a reserved name.
 - **Alternatives**: Latin Modern (thin strokes break up at 184 dpi), LVGL's own fonts (made for grey edges).
+
+## R17. Translation
+
+- **Decision**: gettext's `.po` files, one per language in `po/`. The code holds English text marked with `_()`,
+  `xgettext` collects it into `po/sedum.pot`, and `tools/gen_i18n.py` turns the `.po` files into C tables during the
+  build. The device never reads `.po` files.
+- **Same word, different meaning**: gettext contexts, for example SET as a button and "set" as an action.
+- **Missing or uncertain** ("fuzzy") entries are left out, so the English text appears.
+- **Checked or not**: each file's header has `X-Checked-By`. Russian is checked by the maintainer. French, Spanish
+  and German start as "nobody yet".
+- **Place names**: from Unicode's CLDR data, which covers 399 of the 418 places. `tools/gen_tz.py` writes them to
+  `core/src/city_names.c`. Its licence (Unicode-3.0) is included.
+- **Width**: a test draws every screen in every language and fails if text is cut off.
+- **Fonts**: Terminus includes all five languages.
+- **Later, Chinese, Japanese and Korean**: Unifont 16 for normal text and Fusion Pixel 12 for tight places, with only
+  the characters that the translations use. Both were compared in rendered screens.
+- **Alternatives**: `.mo` files on the device (needs a file system and a gettext library); text numbers instead of
+  English text in the code (harder to read and to translate).

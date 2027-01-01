@@ -17,6 +17,7 @@ All state is one plain structure without pointers, so that it can be copied into
 | `date_format` | YYYY-MM-DD, DD.MM.YYYY, DD/MM/YYYY, MM/DD/YYYY | YYYY-MM-DD |
 | `temperature_unit` | C or F | C |
 | `week_start` | Monday or Sunday | Monday |
+| `language` | en, ru, fr, es, de | en |
 
 Zones are stored by name, not position, so that a new table in an update cannot change the user's choice.
 

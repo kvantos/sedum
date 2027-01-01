@@ -11,7 +11,9 @@ device is in deep sleep, and its clock chip wakes it.
 
 ## Technical Context
 
-**Language/Version**: C17; Python 3 only for the timezone generator
+**Language/Version**: C17; Python 3 for the generators of timezones, fonts and translations
+
+**Languages on screen**: English, Russian, French, Spanish, German, from `.po` files
 
 **Primary Dependencies**: ESP-IDF v6.1.1 with its FreeRTOS, LVGL v9.6.1, SDL2 (simulator), Unity v2.7.0 (tests)
 
@@ -71,8 +73,9 @@ drivers/                 # ssd1681, pcf85063, shtc3, es8311
 boards/waveshare_s3_epaper_154_v2/
 main/                    # device tasks, sleep, storage
 sim/                     # desktop simulator
+po/                      # translations, one .po file per language
 tests/                   # core tests, screen pictures, timezone data
-tools/                   # gen_tz.py, button_test/ (small device program)
+tools/                   # gen_tz.py, gen_font.py, gen_i18n.py, button_test/ (small device program)
 third_party/             # lvgl and unity as Git submodules
 ```
 

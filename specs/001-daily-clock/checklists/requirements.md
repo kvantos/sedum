@@ -35,3 +35,4 @@
 - SC-008 (battery life) is a target for the maintainer's 1000 mAh battery, to be measured on the board.
 - Checked again after adding the top bar (User Story 7) and battery level: all items still pass.
 - Button names and the e-paper's slow drawing are mentioned because the user sees them, not as design choices.
+- Checked again after adding languages (User Story 9): all items still pass.
