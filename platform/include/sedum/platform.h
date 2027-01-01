@@ -6,8 +6,8 @@
 #include "sedum/ui.h"
 
 typedef struct {
-    int64_t (*now)(void);                 // the clock chip, ms UTC
-    void (*set_clock)(int64_t utc);       // seconds
+    int64_t (*now)(void);           // the clock chip, ms UTC
+    void (*set_clock)(int64_t utc); // seconds
     void (*show)(const uint8_t *picture, bool full);
     bool (*read)(sed_record r, uint8_t buf[SED_RECORD_MAX], size_t *size);
     void (*write)(sed_record r, const uint8_t *buf, size_t size);

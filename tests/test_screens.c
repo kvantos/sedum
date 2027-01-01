@@ -1,5 +1,7 @@
 // Compares every scene with its approved picture in tests/screens/. After an intended change, look at the new pictures:
 //   SEDUM_APPROVE=1 build-tests/test_screens && git diff --stat tests/screens
+// To look at all screens in another language, such as 1 for Russian (the order is that of sed_language):
+//   build-tests/test_screens 1 FOLDER
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -28,16 +30,21 @@ static bool file(const scene *s, const char *folder, const char *mode, uint8_t *
     return ok;
 }
 
+static void draw(const scene *s, sed_language language)
+{
+    sed_view v;
+    scene_start(s, language);
+    dev_view(&v);
+    sed_ui_draw(&v, picture);
+    for (int k = 0; k < SED_PICTURE_BYTES; k++) picture[k] = (uint8_t)~picture[k]; // PBM: 1 is black
+}
+
 static void test_pictures(void)
 {
     bool approve = getenv("SEDUM_APPROVE");
     int different = 0;
     for (int i = 0; i < scene_count; i++) {
-        sed_view v;
-        scene_start(&scenes[i], SED_LANG_EN);
-        dev_view(&v);
-        sed_ui_draw(&v, picture);
-        for (int k = 0; k < SED_PICTURE_BYTES; k++) picture[k] = (uint8_t)~picture[k]; // PBM: 1 is black
+        draw(&scenes[i], SED_LANG_EN);
         uint8_t approved[SED_PICTURE_BYTES];
         if (file(&scenes[i], SCREENS_DIR, "rb", approved) && memcmp(approved, picture, sizeof approved) == 0) continue;
         if (approve) {
@@ -51,10 +58,17 @@ static void test_pictures(void)
     TEST_ASSERT_EQUAL(0, different);
 }
 
-int main(void)
+int main(int argc, char **argv)
 {
-    UNITY_BEGIN();
     sed_ui_init(&layout);
+    if (argc == 3) {
+        for (int i = 0; i < scene_count; i++) {
+            draw(&scenes[i], (sed_language)(atoi(argv[1]) % SED_LANGS));
+            if (!file(&scenes[i], argv[2], "wb", picture)) return 1;
+        }
+        return 0;
+    }
+    UNITY_BEGIN();
     RUN_TEST(test_pictures);
     return UNITY_END();
 }

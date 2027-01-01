@@ -7,15 +7,37 @@
 #include "sedum/timezone.h"
 #include "sedum/view.h"
 
-#define _(text) sed_tr(s->clock.language, text)
+#define _(text)       sed_tr(s->clock.language, text)
 #define C_(ctx, text) sed_tr(s->clock.language, ctx SED_CTX text)
-#define COUNT(a) (sizeof(a) / sizeof((a)[0]))
+#define COUNT(a)      (sizeof(a) / sizeof((a)[0]))
 
 // ---- jobs: what a button does on the current screen. Labels come from the same list, so they cannot disagree. ----
 typedef enum {
-    JOB_NONE, JOB_NEXT_APP, JOB_HOME, JOB_REFRESH, JOB_SETTINGS, JOB_UP, JOB_DOWN, JOB_EDIT, JOB_ADD, JOB_START,
-    JOB_PAUSE, JOB_STOP, JOB_NEXT_TIMER, JOB_RESET, JOB_LAP, JOB_OLDER, JOB_MORE, JOB_LESS, JOB_BACK, JOB_OK, JOB_YES,
-    JOB_NO, JOB_ALERT_STOP, JOB_SNOOZE, JOB_COUNT
+    JOB_NONE,
+    JOB_NEXT_APP,
+    JOB_HOME,
+    JOB_REFRESH,
+    JOB_SETTINGS,
+    JOB_UP,
+    JOB_DOWN,
+    JOB_EDIT,
+    JOB_ADD,
+    JOB_START,
+    JOB_PAUSE,
+    JOB_STOP,
+    JOB_NEXT_TIMER,
+    JOB_RESET,
+    JOB_LAP,
+    JOB_OLDER,
+    JOB_MORE,
+    JOB_LESS,
+    JOB_BACK,
+    JOB_OK,
+    JOB_YES,
+    JOB_NO,
+    JOB_ALERT_STOP,
+    JOB_SNOOZE,
+    JOB_COUNT
 } sed_job;
 
 sed_job sed_job_for(const sed_state *s, sed_button b, bool held);
@@ -24,9 +46,30 @@ bool sed_job_repeats(sed_job job);
 
 // ---- fields of settings and alarm editing ----
 typedef enum {
-    F_TIME, F_DATE, F_HOME, F_SECOND, F_HOUR_FORMAT, F_TEMPERATURE, F_DATE_FORMAT, F_WEEK_START, F_LANGUAGE, F_VOLUME,
-    F_INTERVAL, F_POWER_OFF, F_SNOOZE, F_TIMER_1, F_TIMER_2, F_TIMER_3, F_TIMER_LENGTH, F_ALARM_ON, F_ALARM_TIME,
-    F_ALARM_REPEAT, F_ALARM_DAYS, F_ALARM_DATE, F_ALARM_MONTH_DAY, F_ALARM_DELETE
+    F_TIME,
+    F_DATE,
+    F_HOME,
+    F_SECOND,
+    F_HOUR_FORMAT,
+    F_TEMPERATURE,
+    F_DATE_FORMAT,
+    F_WEEK_START,
+    F_LANGUAGE,
+    F_VOLUME,
+    F_INTERVAL,
+    F_POWER_OFF,
+    F_SNOOZE,
+    F_TIMER_1,
+    F_TIMER_2,
+    F_TIMER_3,
+    F_TIMER_LENGTH,
+    F_ALARM_ON,
+    F_ALARM_TIME,
+    F_ALARM_REPEAT,
+    F_ALARM_DAYS,
+    F_ALARM_DATE,
+    F_ALARM_MONTH_DAY,
+    F_ALARM_DELETE
 } sed_field;
 #define MAX_FIELDS 12
 

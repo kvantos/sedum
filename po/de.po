@@ -1,3 +1,452 @@
+# German texts of Sedum. How to correct them: README.md
 msgid ""
 msgstr ""
+"Project-Id-Version: Sedum\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2027-01-01 00:00+0000\n"
+"Last-Translator: first draft by Claude\n"
+"Language-Team: German\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Checked-By: nobody yet\n"
+
+#: core/src/fields.c
+msgid "2nd zone"
+msgstr "2. Zone"
+
+#: core/src/fields.c
+msgid "Date"
+msgstr "Datum"
+
+#: core/src/fields.c
+msgid "Home"
+msgstr "Heimat"
+
+#: core/src/fields.c
+msgid "Time"
+msgstr "Uhrzeit"
+
+#: core/src/fields.c
+msgid "Date as"
+msgstr "Format"
+
+#: core/src/fields.c
+msgid "Degrees"
+msgstr "Grad"
+
+#: core/src/fields.c
+msgid "Hours"
+msgstr "Stunden"
+
+#: core/src/fields.c
+msgid "Language"
+msgstr "Sprache"
+
+#: core/src/fields.c
+msgid "Volume"
+msgstr "Lautstärke"
+
+#: core/src/fields.c
+msgid "Week from"
+msgstr "Woche ab"
+
+#: core/src/fields.c
+msgid "Power off"
+msgstr "Ausschalten"
+
+#: core/src/fields.c
+msgid "Snooze"
+msgstr "Schlummern"
+
+#: core/src/fields.c
+msgid "Update"
+msgstr "Anzeige neu"
+
+#: core/src/fields.c core/src/view.c
+msgid "Timer 1"
+msgstr "Timer 1"
+
+#: core/src/fields.c core/src/view.c
+msgid "Timer 2"
+msgstr "Timer 2"
+
+#: core/src/fields.c core/src/view.c
+msgid "Timer 3"
+msgstr "Timer 3"
+
+#: core/src/fields.c core/src/view.c
+msgid "Alarm"
+msgstr "Wecker"
+
+#: core/src/fields.c
+msgid "Length"
+msgstr "Dauer"
+
+#: core/src/fields.c
+msgid "Days"
+msgstr "Tage"
+
+#: core/src/fields.c
+msgid "Repeat"
+msgstr "Wiederholen"
+
+#: core/src/fields.c
+msgid "Day"
+msgstr "Tag"
+
+#: core/src/fields.c
+msgid "Delete"
+msgstr "Löschen"
+
+#: core/src/fields.c
+msgid "Daily"
+msgstr "Täglich"
+
+#: core/src/fields.c
+msgid "Monthly"
+msgstr "Monatlich"
+
+#: core/src/fields.c
+msgid "On a date"
+msgstr "An einem Tag"
+
+#: core/src/fields.c
+msgid "Once"
+msgstr "Einmal"
+
+#: core/src/fields.c
+msgid "Weekdays"
+msgstr "Wochentage"
+
+#: core/src/fields.c
+msgid "Muted"
+msgstr "Stumm"
+
+#: core/src/fields.c
+msgid "By hand"
+msgstr "Von Hand"
+
+#: core/src/fields.c
+#, c-format
+msgid "%d min"
+msgstr "%d min"
+
+#: core/src/fields.c core/src/view.c
+msgctxt "alarm"
+msgid "Off"
+msgstr "Aus"
+
+#: core/src/fields.c
+msgctxt "alarm"
+msgid "On"
+msgstr "An"
+
+#: core/src/fields.c
+msgctxt "day"
+msgid "No"
+msgstr "Nein"
+
+#: core/src/fields.c
+msgctxt "day"
+msgid "Yes"
+msgstr "Ja"
+
+#: core/src/fields.c
+msgid "In shorter months: on the last day"
+msgstr "In kürzeren Monaten: am letzten Tag"
+
+#: core/src/fields.c
+msgid "This moment has passed"
+msgstr "Der Zeitpunkt ist vorbei"
+
+#: core/src/fields.c
+msgid "Choose at least one day"
+msgstr "Mindestens einen Tag wählen"
+
+#: core/src/tz_data.c
+msgid "Africa"
+msgstr "Afrika"
+
+#: core/src/tz_data.c
+msgid "America"
+msgstr "Amerika"
+
+#: core/src/tz_data.c
+msgid "Antarctica"
+msgstr "Antarktis"
+
+#: core/src/tz_data.c
+msgid "Arctic"
+msgstr "Arktis"
+
+#: core/src/tz_data.c
+msgid "Asia"
+msgstr "Asien"
+
+#: core/src/tz_data.c
+msgid "Atlantic"
+msgstr "Atlantik"
+
+#: core/src/tz_data.c
+msgid "Australia"
+msgstr "Australien"
+
+#: core/src/tz_data.c
+msgid "Europe"
+msgstr "Europa"
+
+#: core/src/tz_data.c
+msgid "Indian Ocean"
+msgstr "Indischer Ozean"
+
+#: core/src/tz_data.c
+msgid "Pacific"
+msgstr "Pazifik"
+
+#: core/src/tz_data.c
+msgid "UTC"
+msgstr "UTC"
+
+#: core/src/view.c
+msgctxt "weekday"
+msgid "Mon"
+msgstr "Mo"
+
+#: core/src/view.c
+msgctxt "weekday"
+msgid "Tue"
+msgstr "Di"
+
+#: core/src/view.c
+msgctxt "weekday"
+msgid "Wed"
+msgstr "Mi"
+
+#: core/src/view.c
+msgctxt "weekday"
+msgid "Fri"
+msgstr "Fr"
+
+#: core/src/view.c
+msgctxt "weekday"
+msgid "Sat"
+msgstr "Sa"
+
+#: core/src/view.c
+msgctxt "weekday"
+msgid "Thu"
+msgstr "Do"
+
+#: core/src/view.c
+msgctxt "weekday"
+msgid "Sun"
+msgstr "So"
+
+#: core/src/view.c
+msgctxt "button"
+msgid "HOME"
+msgstr "UHR"
+
+#: core/src/view.c
+msgctxt "button"
+msgid "NEXT"
+msgstr "WEITER"
+
+#: core/src/view.c
+msgctxt "button"
+msgid "REFRESH"
+msgstr "AUFFRISCHEN"
+
+#: core/src/view.c
+msgctxt "button"
+msgid "SETUP"
+msgstr "OPTIONEN"
+
+#: core/src/view.c
+msgctxt "button"
+msgid "DOWN"
+msgstr "RUNTER"
+
+#: core/src/view.c
+msgctxt "button"
+msgid "EDIT"
+msgstr "ÄNDERN"
+
+#: core/src/view.c
+msgctxt "button"
+msgid "UP"
+msgstr "HOCH"
+
+#: core/src/view.c
+msgctxt "button"
+msgid "ADD"
+msgstr "NEU"
+
+#: core/src/view.c
+msgctxt "button"
+msgid "PAUSE"
+msgstr "PAUSE"
+
+#: core/src/view.c
+msgctxt "button"
+msgid "START"
+msgstr "START"
+
+#: core/src/view.c
+msgctxt "button"
+msgid "STOP"
+msgstr "STOPP"
+
+#: core/src/view.c
+msgctxt "button"
+msgid "TIMER"
+msgstr "TIMER"
+
+#: core/src/view.c
+msgctxt "button"
+msgid "LAP"
+msgstr "RUNDE"
+
+#: core/src/view.c
+msgctxt "button"
+msgid "OLDER"
+msgstr "ÄLTERE"
+
+#: core/src/view.c
+msgctxt "button"
+msgid "RESET"
+msgstr "RESET"
+
+#: core/src/view.c
+msgctxt "button"
+msgid "BACK"
+msgstr "ZURÜCK"
+
+#: core/src/view.c
+msgctxt "button"
+msgid "OK"
+msgstr "OK"
+
+#: core/src/view.c
+msgctxt "button"
+msgid "YES"
+msgstr "JA"
+
+#: core/src/view.c
+msgctxt "button"
+msgid "NO"
+msgstr "NEIN"
+
+#: core/src/view.c
+msgctxt "button"
+msgid "SNOOZE"
+msgstr "SCHLUMMERN"
+
+#: core/src/view.c
+msgid "No alarm set"
+msgstr "Kein Wecker gestellt"
+
+#: core/src/view.c
+msgid "Snoozed"
+msgstr "Schlummert"
+
+#: core/src/view.c
+msgid "The clock is not set. Hold SET for 3 seconds."
+msgstr "Die Uhr ist nicht gestellt. SET 3 Sekunden halten."
+
+#: core/src/view.c
+msgid "Alarms are inactive"
+msgstr "Wecker sind inaktiv"
+
+#: core/src/view.c
+msgid "DST OFF"
+msgstr "Sommer: nein"
+
+#: core/src/view.c
+msgid "DST ON"
+msgstr "Sommer: ja"
+
+#: core/src/view.c
+#, c-format
+msgid "as of %s"
+msgstr "Stand %s"
+
+#: core/src/view.c
+#, c-format
+msgid "%d days"
+msgstr "%d Tage"
+
+#: core/src/view.c
+#, c-format
+msgid "monthly, %d"
+msgstr "monatlich am %d."
+
+#: core/src/view.c
+msgid "Alarms"
+msgstr "Wecker"
+
+#: core/src/view.c
+msgid "list is full"
+msgstr "Liste voll"
+
+#: core/src/view.c
+msgid "Add alarm"
+msgstr "Neuer Wecker"
+
+#: core/src/view.c
+msgid "Add the first alarm"
+msgstr "Ersten Wecker stellen"
+
+#: core/src/view.c
+msgid "paused"
+msgstr "Pause"
+
+#: core/src/view.c
+msgid "ready"
+msgstr "bereit"
+
+#: core/src/view.c
+msgid "running"
+msgstr "läuft"
+
+#: core/src/view.c
+msgid "Stopwatch"
+msgstr "Stoppuhr"
+
+#: core/src/view.c
+msgid "The lap list is full"
+msgstr "Rundenliste ist voll"
+
+#: core/src/view.c
+msgid "Time is up"
+msgstr "Zeit abgelaufen"
+
+#: core/src/view.c
+msgid "Alarm settings"
+msgstr "Wecker-Optionen"
+
+#: core/src/view.c
+msgid "Settings"
+msgstr "Optionen"
+
+#: core/src/view.c
+msgid "Timer settings"
+msgstr "Timer-Optionen"
+
+#: core/src/view.c
+msgid "Delete this alarm?"
+msgstr "Diesen Wecker löschen?"
+
+#: core/src/view.c
+msgid "Switch off?"
+msgstr "Gerät ausschalten?"
+
+#: core/src/view.c
+msgid "Alarms will not ring while it is off."
+msgstr "Solange es aus ist, klingelt kein Wecker."
+
+#: core/src/view.c
+msgid "Timers will be cancelled."
+msgstr "Laufende Timer werden gelöscht."

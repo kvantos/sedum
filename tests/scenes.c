@@ -4,8 +4,15 @@
 
 static void alarm(bool on, int hour, int minute, sed_repeat repeat, int days)
 {
-    dev_add_alarm((sed_alarm){.enabled = on, .hour = (uint8_t)hour, .minute = (uint8_t)minute, .repeat = repeat,
-                              .weekdays = (uint8_t)days, .month_day = 31, .year = 2027, .month = 12, .day = 31});
+    dev_add_alarm((sed_alarm){.enabled = on,
+                              .hour = (uint8_t)hour,
+                              .minute = (uint8_t)minute,
+                              .repeat = repeat,
+                              .weekdays = (uint8_t)days,
+                              .month_day = 31,
+                              .year = 2027,
+                              .month = 12,
+                              .day = 31});
 }
 
 static void some_alarms(void)
@@ -246,16 +253,59 @@ static void edit_snooze(void) { dev_app(SED_APP_ALARMS), settings(0, true); }
 static void timer_settings(void) { dev_app(SED_APP_TIMERS), settings(0, false); }
 
 #define S(f) {#f, f}
-const scene scenes[] = {
-    {"main", nothing}, S(main_busy), S(main_12h), S(main_long_names), S(main_unset), S(main_unset_with_alarm),
-    S(main_snoozed), S(alarms_empty), S(alarms_list), S(alarms_12h_bottom), S(alarms_full), S(alarm_new),
-    S(alarm_list_weekdays), S(alarm_list_date), S(alarm_days), S(alarm_date), S(alarm_month_day), S(alarm_on),
-    S(alarm_delete), S(alarm_no_days), S(alarm_past), S(timers_ready), S(timers_running), S(timer_paused),
-    S(timer_length), S(stopwatch_zero), S(stopwatch_running), S(stopwatch_stopped), S(stopwatch_hours),
-    S(stopwatch_hours_stopped), S(alert_alarm), S(alert_timer), S(settings_top), S(settings_bottom),
-    S(settings_long_names), S(settings_unset), S(edit_time), S(edit_time_12h), S(edit_date), S(edit_region),
-    S(edit_place), S(edit_hours), S(edit_degrees), S(edit_date_format), S(edit_week), S(edit_language), S(edit_muted),
-    S(edit_interval), S(power_off), S(power_off_with_timer), S(alarm_settings), S(edit_snooze), S(timer_settings)};
+const scene scenes[] = {{"main", nothing},
+                        S(main_busy),
+                        S(main_12h),
+                        S(main_long_names),
+                        S(main_unset),
+                        S(main_unset_with_alarm),
+                        S(main_snoozed),
+                        S(alarms_empty),
+                        S(alarms_list),
+                        S(alarms_12h_bottom),
+                        S(alarms_full),
+                        S(alarm_new),
+                        S(alarm_list_weekdays),
+                        S(alarm_list_date),
+                        S(alarm_days),
+                        S(alarm_date),
+                        S(alarm_month_day),
+                        S(alarm_on),
+                        S(alarm_delete),
+                        S(alarm_no_days),
+                        S(alarm_past),
+                        S(timers_ready),
+                        S(timers_running),
+                        S(timer_paused),
+                        S(timer_length),
+                        S(stopwatch_zero),
+                        S(stopwatch_running),
+                        S(stopwatch_stopped),
+                        S(stopwatch_hours),
+                        S(stopwatch_hours_stopped),
+                        S(alert_alarm),
+                        S(alert_timer),
+                        S(settings_top),
+                        S(settings_bottom),
+                        S(settings_long_names),
+                        S(settings_unset),
+                        S(edit_time),
+                        S(edit_time_12h),
+                        S(edit_date),
+                        S(edit_region),
+                        S(edit_place),
+                        S(edit_hours),
+                        S(edit_degrees),
+                        S(edit_date_format),
+                        S(edit_week),
+                        S(edit_language),
+                        S(edit_muted),
+                        S(edit_interval),
+                        S(power_off),
+                        S(power_off_with_timer),
+                        S(alarm_settings),
+                        S(edit_snooze),
+                        S(timer_settings)};
 const int scene_count = sizeof scenes / sizeof scenes[0];
 
 void scene_start(const scene *s, sed_language language)

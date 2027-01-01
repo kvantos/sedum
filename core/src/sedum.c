@@ -1,15 +1,15 @@
 // The event function: buttons, moments that have come, and what the device has to do next.
 #include "internal.h"
 
-#define MAGIC 0x53454431u // "SED1"; change when the layout of the state changes
-#define HOLD_MS 1000
-#define HOLD_SET_MS 3000
-#define REPEAT_FIRST_MS 500
-#define REPEAT_MS 150
-#define REPEATS_BEFORE_FAST 10
-#define IDLE_MS (2 * 60 * 1000)
+#define MAGIC                0x53454431u // "SED1"; change when the layout of the state changes
+#define HOLD_MS              1000
+#define HOLD_SET_MS          3000
+#define REPEAT_FIRST_MS      500
+#define REPEAT_MS            150
+#define REPEATS_BEFORE_FAST  10
+#define IDLE_MS              (2 * 60 * 1000)
 #define PARTIALS_BEFORE_FULL 30
-#define RESTART_LOOKBACK_S 120 // alarms missed while restarting by itself still ring
+#define RESTART_LOOKBACK_S   120 // alarms missed while restarting by itself still ring
 
 enum { UP, WAITING, REPEATING, DONE }; // phases of a button
 
@@ -80,7 +80,8 @@ static sed_job view_job(const sed_state *s, sed_button b, bool held)
         return b == SED_BTN_PLUS ? JOB_UP : JOB_DOWN;
     case SED_APP_TIMERS: {
         bool runs = s->timer[n->timer].state == SED_TIMER_RUNNING;
-        if (b == SED_BTN_SET) return held ? JOB_SETTINGS : s->timer[n->timer].state == SED_TIMER_READY ? JOB_EDIT : JOB_NONE;
+        if (b == SED_BTN_SET)
+            return held ? JOB_SETTINGS : s->timer[n->timer].state == SED_TIMER_READY ? JOB_EDIT : JOB_NONE;
         if (b == SED_BTN_MINUS) return !held ? JOB_NEXT_TIMER : timer_is_fresh(s) ? JOB_NONE : JOB_RESET;
         return held ? JOB_NONE : runs ? JOB_PAUSE : JOB_START;
     }
@@ -106,8 +107,10 @@ sed_job sed_job_for(const sed_state *s, sed_button b, bool held)
     };
     sed_job job = (sed_job)jobs[s->nav.mode][b];
     uint8_t fields[MAX_FIELDS];
-    if (s->nav.mode == SED_MODE_LIST && (job == JOB_UP || job == JOB_DOWN) && sed_form_fields(s, fields) < 2) return JOB_NONE;
-    if (s->nav.mode == SED_MODE_EDIT && sed_field_at_limit(s, job == JOB_MORE ? 1 : job == JOB_LESS ? -1 : 0)) return JOB_NONE;
+    if (s->nav.mode == SED_MODE_LIST && (job == JOB_UP || job == JOB_DOWN) && sed_form_fields(s, fields) < 2)
+        return JOB_NONE;
+    if (s->nav.mode == SED_MODE_EDIT && sed_field_at_limit(s, job == JOB_MORE ? 1 : job == JOB_LESS ? -1 : 0))
+        return JOB_NONE;
     return job;
 }
 
@@ -357,7 +360,7 @@ static void plan_next(const sed_state *s, int64_t now, sed_effects *out)
     int64_t period = update_period_s(s);
     if (period) t = earliest(t, (sed_floor_div(sed_utc(s->now), period) + 1) * period * 1000);
     out->next_wake = t;
-    out->sleep = pressed || s->ringing >= 0                  ? SED_SLEEP_AWAKE
+    out->sleep = pressed || s->ringing >= 0             ? SED_SLEEP_AWAKE
                  : s->stopwatch.state == SED_SW_RUNNING ? SED_SLEEP_LIGHT
                                                         : SED_SLEEP_DEEP;
 }

@@ -17,8 +17,9 @@ static bool does_something(const scene *s, sed_button b, int ms)
     bool refreshed = dev.s.nav.app == SED_APP_MAIN && dev.fx.redraw == SED_REDRAW_FULL;
     for (int i = 0; i < SED_ALERTS; i++) // any press clears "missed"
         if (before.alert[i].state == SED_ALERT_MISSED) before.alert[i].state = SED_ALERT_NONE;
-    return refreshed || before.nav.app != dev.s.nav.app || before.nav.mode != dev.s.nav.mode || before.nav.row != dev.s.nav.row ||
-           before.nav.part != dev.s.nav.part || before.nav.field != dev.s.nav.field || before.ringing != dev.s.ringing ||
+    return refreshed || before.nav.app != dev.s.nav.app || before.nav.mode != dev.s.nav.mode ||
+           before.nav.row != dev.s.nav.row || before.nav.part != dev.s.nav.part ||
+           before.nav.field != dev.s.nav.field || before.ringing != dev.s.ringing ||
            before.nav.alarm_row != dev.s.nav.alarm_row || before.nav.timer != dev.s.nav.timer ||
            memcmp(before.nav.value, dev.s.nav.value, sizeof before.nav.value) != 0 ||
            before.nav.message != dev.s.nav.message || memcmp(before.timer, dev.s.timer, sizeof before.timer) != 0 ||

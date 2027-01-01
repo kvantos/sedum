@@ -19,7 +19,8 @@ static void read_changes(void)
 {
     FILE *f = fopen(DATA_DIR "/tz_expected.csv", "r");
     TEST_ASSERT_NOT_NULL(f);
-    while (fscanf(f, "%39[^,],%lld,%d,%d\n", changes[count].name, &changes[count].utc, &changes[count].offset, &changes[count].dst) == 4)
+    while (fscanf(f, "%39[^,],%lld,%d,%d\n", changes[count].name, &changes[count].utc, &changes[count].offset,
+                  &changes[count].dst) == 4)
         count++;
     fclose(f);
     TEST_ASSERT_GREATER_THAN(2000, count);
@@ -61,7 +62,9 @@ static void test_local_time_around_every_change(void)
         uint16_t z = zone(c->name);
         int before = changes[i - 1].offset, after = c->offset;
         long long old_wall = c->utc + before, new_wall = c->utc + after;
-        TEST_ASSERT_EQUAL_INT64(c->utc - 5, sed_local_to_utc(z, SED_DST_AUTO, old_wall - 5 - (after < before ? before - after : 0)) + (after < before ? before - after : 0));
+        TEST_ASSERT_EQUAL_INT64(
+            c->utc - 5, sed_local_to_utc(z, SED_DST_AUTO, old_wall - 5 - (after < before ? before - after : 0)) +
+                            (after < before ? before - after : 0));
         if (after > before) { // skipped
             TEST_ASSERT_EQUAL_INT64(c->utc, sed_local_to_utc(z, SED_DST_AUTO, old_wall));
             TEST_ASSERT_EQUAL_INT64(c->utc, sed_local_to_utc(z, SED_DST_AUTO, new_wall - 1));
@@ -77,9 +80,11 @@ static void test_local_time_around_every_change(void)
 static void test_ireland_has_summer_time_in_summer(void)
 {
     bool dst;
-    TEST_ASSERT_EQUAL(0, sed_zone_offset(zone("Europe/Dublin"), SED_DST_AUTO, utc_ms(2027, 1, 10, 0, 0, 0) / 1000, &dst));
+    TEST_ASSERT_EQUAL(0,
+                      sed_zone_offset(zone("Europe/Dublin"), SED_DST_AUTO, utc_ms(2027, 1, 10, 0, 0, 0) / 1000, &dst));
     TEST_ASSERT_FALSE(dst);
-    TEST_ASSERT_EQUAL(3600, sed_zone_offset(zone("Europe/Dublin"), SED_DST_AUTO, utc_ms(2027, 7, 10, 0, 0, 0) / 1000, &dst));
+    TEST_ASSERT_EQUAL(3600,
+                      sed_zone_offset(zone("Europe/Dublin"), SED_DST_AUTO, utc_ms(2027, 7, 10, 0, 0, 0) / 1000, &dst));
     TEST_ASSERT_TRUE(dst);
 }
 

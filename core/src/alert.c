@@ -1,6 +1,6 @@
 #include "internal.h"
 
-#define RING_MS (60 * 1000)
+#define RING_MS          (60 * 1000)
 #define MAX_AUTO_SNOOZES 3
 
 void sed_alert_raise(sed_state *s, int which, int64_t due_steady)

@@ -9,12 +9,12 @@
 #include "sedum/platform.h"
 #include "storage.h"
 
-#define ZOOM 3
-#define SIDE 90 // room for the buttons beside the screen
-#define EDGE 20
+#define ZOOM  3
+#define SIDE  90 // room for the buttons beside the screen
+#define EDGE  20
 #define WIN_W (SED_WIDTH * ZOOM + 2 * SIDE)
 #define WIN_H (SED_HEIGHT * ZOOM + 2 * EDGE)
-#define RATE 44100
+#define RATE  44100
 
 static const char help[] =
     "Sedum simulator\n"
@@ -92,13 +92,15 @@ static void draw_letter(const char *name, SDL_Rect place)
     static const struct {
         char c;
         uint8_t rows[5];
-    } letters[] = {{'F', {31, 16, 30, 16, 16}}, {'+', {4, 4, 31, 4, 4}}, {'-', {0, 0, 31, 0, 0}}, {'S', {15, 16, 14, 1, 30}}};
+    } letters[] = {
+        {'F', {31, 16, 30, 16, 16}}, {'+', {4, 4, 31, 4, 4}}, {'-', {0, 0, 31, 0, 0}}, {'S', {15, 16, 14, 1, 30}}};
     for (size_t i = 0; i < SDL_arraysize(letters); i++) {
         if (letters[i].c != name[0]) continue;
         for (int y = 0; y < 5; y++)
             for (int x = 0; x < 5; x++)
                 if (letters[i].rows[y] >> (4 - x) & 1)
-                    SDL_RenderFillRect(renderer, &(SDL_Rect){place.x + place.w / 2 - 12 + x * 5, place.y + place.h / 2 - 12 + y * 5, 5, 5});
+                    SDL_RenderFillRect(renderer, &(SDL_Rect){place.x + place.w / 2 - 12 + x * 5,
+                                                             place.y + place.h / 2 - 12 + y * 5, 5, 5});
     }
 }
 
@@ -141,7 +143,8 @@ static void update_title(void)
 {
     if (!window) return;
     char title[96];
-    snprintf(title, sizeof title, "Sedum%s%s", is_off ? " - switched off, press S" : "", chip.speed > 1 ? " - time x" : "");
+    snprintf(title, sizeof title, "Sedum%s%s", is_off ? " - switched off, press S" : "",
+             chip.speed > 1 ? " - time x" : "");
     if (chip.speed > 1) snprintf(title + strlen(title), sizeof title - strlen(title), "%d", chip.speed);
     SDL_SetWindowTitle(window, title);
 }
@@ -157,12 +160,18 @@ static void fill_audio(void *user, uint8_t *stream, int bytes)
 {
     (void)user;
     int16_t *out = (int16_t *)(void *)stream;
-    for (int i = 0; i < bytes / 2; i++) out[i] = (int16_t)(sed_tone(playing, play_volume, play_position++, RATE) / 4); // PC speakers are loud
+    for (int i = 0; i < bytes / 2; i++)
+        out[i] = (int16_t)(sed_tone(playing, play_volume, play_position++, RATE) / 4); // PC speakers are loud
 }
 
 static void sound(sed_sound s, uint8_t volume)
 {
-    if (scripted) printf("sound %s, volume %d\n", s == SED_SOUND_STOP ? "stops" : s == SED_SOUND_ALARM ? "alarm" : "timer", volume);
+    if (scripted)
+        printf("sound %s, volume %d\n",
+               s == SED_SOUND_STOP    ? "stops"
+               : s == SED_SOUND_ALARM ? "alarm"
+                                      : "timer",
+               volume);
     if (!audio) return;
     SDL_LockAudioDevice(audio);
     playing = s;
@@ -206,8 +215,15 @@ static void power_off(void)
     update_title();
 }
 
-static const sed_platform platform = {.now = now, .set_clock = set_clock, .show = show, .read = read_record, .write = write_record,
-                                      .climate = climate, .battery = battery, .sound = sound, .power_off = power_off};
+static const sed_platform platform = {.now = now,
+                                      .set_clock = set_clock,
+                                      .show = show,
+                                      .read = read_record,
+                                      .write = write_record,
+                                      .climate = climate,
+                                      .battery = battery,
+                                      .sound = sound,
+                                      .power_off = power_off};
 static sed_state state;
 static sed_runner runner = {.platform = &platform, .state = &state};
 static bool wifi, bluetooth;
@@ -298,7 +314,11 @@ static void key(int c)
 
 static int button_of_key(SDL_Keycode k)
 {
-    return k == SDLK_f ? SED_BTN_FUNCT : k == SDLK_UP ? SED_BTN_PLUS : k == SDLK_DOWN ? SED_BTN_MINUS : k == SDLK_s ? SED_BTN_SET : -1;
+    return k == SDLK_f      ? SED_BTN_FUNCT
+           : k == SDLK_UP   ? SED_BTN_PLUS
+           : k == SDLK_DOWN ? SED_BTN_MINUS
+           : k == SDLK_s    ? SED_BTN_SET
+                            : -1;
 }
 
 static bool handle(const SDL_Event *e)
@@ -388,7 +408,8 @@ int main(int argc, char **argv)
 
     if (SDL_Init(SDL_INIT_VIDEO) != 0) return fprintf(stderr, "SDL: %s\n", SDL_GetError()), 1;
     if (SDL_InitSubSystem(SDL_INIT_AUDIO) == 0) {
-        SDL_AudioSpec want = {.freq = RATE, .format = AUDIO_S16SYS, .channels = 1, .samples = 1024, .callback = fill_audio};
+        SDL_AudioSpec want = {
+            .freq = RATE, .format = AUDIO_S16SYS, .channels = 1, .samples = 1024, .callback = fill_audio};
         audio = SDL_OpenAudioDevice(NULL, 0, &want, NULL, 0);
     }
     if (!audio) fprintf(stderr, "No sound: %s\n", SDL_GetError());

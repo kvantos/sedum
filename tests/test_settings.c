@@ -228,6 +228,23 @@ static void test_add_an_alarm(void)
     CHECK_TEXT("+ Add alarm", row[1].left);
 }
 
+static void test_every_switched_off_alarm_says_so(void)
+{
+    for (int r = 0; r < SED_REPEATS; r++)
+        dev_add_alarm((sed_alarm){.enabled = false,
+                                  .hour = 7,
+                                  .repeat = (uint8_t)r,
+                                  .weekdays = 1,
+                                  .month_day = 1,
+                                  .year = 2028,
+                                  .month = 1,
+                                  .day = 1});
+    dev_app(SED_APP_ALARMS);
+    sed_view v;
+    dev_view(&v);
+    for (int r = 0; r < SED_REPEATS; r++) TEST_ASSERT_EQUAL_STRING_LEN("(Off) ", v.row[r].right, 6);
+}
+
 static void test_no_days_chosen(void)
 {
     dev_add_alarm((sed_alarm){.enabled = true, .hour = 7, .repeat = SED_WEEKDAYS, .weekdays = 1, .month_day = 1});
@@ -329,6 +346,7 @@ int main(void)
     RUN_TEST(test_language);
     RUN_TEST(test_setting_time_keeps_date_and_starts_at_zero_seconds);
     RUN_TEST(test_add_an_alarm);
+    RUN_TEST(test_every_switched_off_alarm_says_so);
     RUN_TEST(test_no_days_chosen);
     RUN_TEST(test_past_date_is_refused);
     RUN_TEST(test_delete_needs_confirmation);

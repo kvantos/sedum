@@ -3,9 +3,16 @@
 
 #include "sedum/sedum.h"
 
-typedef enum { SED_SCREEN_MAIN, SED_SCREEN_LIST, SED_SCREEN_EDIT, SED_SCREEN_BIG, SED_SCREEN_CONFIRM, SED_SCREEN_ALERT } sed_screen;
+typedef enum {
+    SED_SCREEN_MAIN,
+    SED_SCREEN_LIST,
+    SED_SCREEN_EDIT,
+    SED_SCREEN_BIG,
+    SED_SCREEN_CONFIRM,
+    SED_SCREEN_ALERT
+} sed_screen;
 
-#define SED_ROWS 6
+#define SED_ROWS      6
 #define SED_ROWS_LAPS 4 // laps shown at once
 
 typedef struct {
@@ -39,7 +46,7 @@ typedef struct {
     uint8_t rows;
     int8_t selected; // row, or -1
     bool more_above, more_below;
-    char value[64];  // being edited
+    char value[64];                 // being edited
     uint8_t mark_from, mark_length; // active part of it, in bytes
     char message[160];
 } sed_view;

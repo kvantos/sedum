@@ -16,8 +16,8 @@ int put_wrapped(int y, int max_height, const lv_font_t *font, const char *text);
 void put_box(int x, int y, int w, int h);
 // The first of the fonts in which the text fits, or the last one.
 const lv_font_t *fitting(const char *text, int width, const lv_font_t *const fonts[], int count);
-#define FITTING(text, width, ...) \
-    fitting(text, width, (const lv_font_t *const[]){__VA_ARGS__}, \
+#define FITTING(text, width, ...)                                                                                      \
+    fitting(text, width, (const lv_font_t *const[]){__VA_ARGS__},                                                      \
             sizeof((const lv_font_t *const[]){__VA_ARGS__}) / sizeof(lv_font_t *))
 
 void draw_screen(const sed_view *v);

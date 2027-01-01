@@ -28,8 +28,8 @@ Contact bounce is already removed. The core itself recognizes short press, hold 
 | `sound` | KEEP, STOP, or a pattern with volume |
 | `save` | which records changed |
 | `measure` | measure climate, battery, or both |
-| `set_utc` | new time for the clock chip |
-| `next_wake` | next `steady` moment needed, or never |
+| `set_clock`, `clock_utc` | new time for the clock chip |
+| `next_wake` | next moment needed, in the clock chip's milliseconds, or never |
 | `sleep` | AWAKE, LIGHT or DEEP: the deepest sleep allowed until then |
 | `power_off` | switch off now |
 

@@ -54,14 +54,16 @@ const char *sed_place(const sed_state *s, uint16_t zone)
 const char *sed_job_label(const sed_state *s, sed_job job)
 {
     static const char *const labels[JOB_COUNT] = {
-        [JOB_NEXT_APP] = NC_("button", "NEXT"), [JOB_HOME] = NC_("button", "HOME"),
+        [JOB_NEXT_APP] = NC_("button", "NEXT"),   [JOB_HOME] = NC_("button", "HOME"),
         [JOB_REFRESH] = NC_("button", "REFRESH"), [JOB_SETTINGS] = NC_("button", "SETUP"),
-        [JOB_UP] = NC_("button", "UP"), [JOB_DOWN] = NC_("button", "DOWN"), [JOB_EDIT] = NC_("button", "EDIT"),
-        [JOB_ADD] = NC_("button", "ADD"), [JOB_START] = NC_("button", "START"), [JOB_PAUSE] = NC_("button", "PAUSE"),
-        [JOB_STOP] = NC_("button", "STOP"), [JOB_NEXT_TIMER] = NC_("button", "TIMER"),
-        [JOB_RESET] = NC_("button", "RESET"), [JOB_LAP] = NC_("button", "LAP"), [JOB_OLDER] = NC_("button", "OLDER"),
-        [JOB_BACK] = NC_("button", "BACK"), [JOB_OK] = NC_("button", "OK"), [JOB_YES] = NC_("button", "YES"),
-        [JOB_NO] = NC_("button", "NO"), [JOB_ALERT_STOP] = NC_("button", "STOP"),
+        [JOB_UP] = NC_("button", "UP"),           [JOB_DOWN] = NC_("button", "DOWN"),
+        [JOB_EDIT] = NC_("button", "EDIT"),       [JOB_ADD] = NC_("button", "ADD"),
+        [JOB_START] = NC_("button", "START"),     [JOB_PAUSE] = NC_("button", "PAUSE"),
+        [JOB_STOP] = NC_("button", "STOP"),       [JOB_NEXT_TIMER] = NC_("button", "TIMER"),
+        [JOB_RESET] = NC_("button", "RESET"),     [JOB_LAP] = NC_("button", "LAP"),
+        [JOB_OLDER] = NC_("button", "OLDER"),     [JOB_BACK] = NC_("button", "BACK"),
+        [JOB_OK] = NC_("button", "OK"),           [JOB_YES] = NC_("button", "YES"),
+        [JOB_NO] = NC_("button", "NO"),           [JOB_ALERT_STOP] = NC_("button", "STOP"),
         [JOB_SNOOZE] = NC_("button", "SNOOZE")};
     if (job == JOB_NONE) return "";
     if (job == JOB_MORE) return "+";
@@ -122,7 +124,8 @@ static void next_alarm_text(const sed_state *s, int64_t utc, char *buf, size_t s
         return;
     }
     sed_civil c = sed_civil_from_seconds(sed_home_local(s, when));
-    int32_t days = (int32_t)(sed_floor_div(sed_home_local(s, when), 86400) - sed_floor_div(sed_home_local(s, utc), 86400));
+    int32_t days =
+        (int32_t)(sed_floor_div(sed_home_local(s, when), 86400) - sed_floor_div(sed_home_local(s, utc), 86400));
     sed_append(buf, size, "%s ", is_snooze ? _("Snoozed") : _("Alarm"));
     if (days < 7) sed_append(buf, size, "%s ", sed_weekday_short(s, c.weekday));
     else {
@@ -145,8 +148,9 @@ static void main_view(const sed_state *s, int64_t utc, sed_view *v)
     if (t->climate_present) {
         int tenths = s->clock.fahrenheit ? t->temp_centi * 9 / 5 + 3200 : t->temp_centi;
         tenths = (tenths + (tenths < 0 ? -5 : 5)) / 10;
-        sed_append(v->climate, sizeof v->climate, "%s%d.%d°%c  %d%%", tenths < 0 ? "-" : "", (tenths < 0 ? -tenths : tenths) / 10,
-                   (tenths < 0 ? -tenths : tenths) % 10, s->clock.fahrenheit ? 'F' : 'C', t->humidity);
+        sed_append(v->climate, sizeof v->climate, "%s%d.%d°%c  %d%%", tenths < 0 ? "-" : "",
+                   (tenths < 0 ? -tenths : tenths) / 10, (tenths < 0 ? -tenths : tenths) % 10,
+                   s->clock.fahrenheit ? 'F' : 'C', t->humidity);
     } else {
         sed_append(v->climate, sizeof v->climate, "--°%c  --%%", s->clock.fahrenheit ? 'F' : 'C');
     }
@@ -209,7 +213,9 @@ static void repeat_text(const sed_state *s, const sed_alarm *a, char *buf, size_
     } else if (a->repeat == SED_MONTHLY) {
         sed_append(buf, size, _("monthly, %d"), a->month_day);
     } else {
-        sed_field_text(&as, F_ALARM_REPEAT, buf, size);
+        char text[48];
+        sed_field_text(&as, F_ALARM_REPEAT, text, sizeof text);
+        sed_append(buf, size, "%s", text);
     }
 }
 
@@ -223,7 +229,8 @@ static void alarms_view(const sed_state *s, sed_view *v)
     for (int i = 0; i < v->rows; i++) {
         int n = first + i;
         if (n == s->alarm_count) {
-            sed_append(v->row[i].left, sizeof v->row[i].left, "+ %s", s->alarm_count ? _("Add alarm") : _("Add the first alarm"));
+            sed_append(v->row[i].left, sizeof v->row[i].left, "+ %s",
+                       s->alarm_count ? _("Add alarm") : _("Add the first alarm"));
             continue;
         }
         const sed_alarm *a = &s->alarm[n];
@@ -315,8 +322,10 @@ void sed_view_build(const sed_state *s, int64_t chip_ms, sed_view *v)
     v->has_bar = alert || s->nav.mode != SED_MODE_VIEW || s->nav.app != SED_APP_MAIN;
     status_view(s, utc, v);
     for (int b = 0; b < SED_BTN_COUNT; b++) {
-        sed_append(v->label[b].press, sizeof v->label[b].press, "%s", sed_job_label(s, sed_job_for(s, (sed_button)b, false)));
-        sed_append(v->label[b].hold, sizeof v->label[b].hold, "%s", sed_job_label(s, sed_job_for(s, (sed_button)b, true)));
+        sed_append(v->label[b].press, sizeof v->label[b].press, "%s",
+                   sed_job_label(s, sed_job_for(s, (sed_button)b, false)));
+        sed_append(v->label[b].hold, sizeof v->label[b].hold, "%s",
+                   sed_job_label(s, sed_job_for(s, (sed_button)b, true)));
     }
     if (alert) alert_view(s, v);
     else if (s->nav.mode == SED_MODE_LIST) list_view(s, v);

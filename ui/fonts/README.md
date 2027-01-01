@@ -11,4 +11,7 @@ Made with `tools/gen_font.py`, 1 bit per pixel. The results are committed, so bu
 Both fonts use the SIL Open Font License 1.1. The converted fonts have names of their own, because "Terminus Font" is a
 reserved name.
 
+Terminus draws some Cyrillic letters in a handwritten style. Its own patches `alt/dv1.diff` and `alt/ij1.diff` change
+д, в, и and й to the usual printed shapes, and are applied here.
+
 To make them again: `tools/gen_font.py FOLDER_WITH_TERMINUS_BDF VictorMono-Bold.ttf` (needs Pillow).

@@ -76,7 +76,7 @@ sim/                     # desktop simulator
 po/                      # translations, one .po file per language
 tests/                   # core tests, screen pictures, timezone data
 tools/                   # gen_tz.py, gen_font.py, gen_i18n.py, button_test/ (small device program)
-third_party/             # lvgl and unity as Git submodules
+third_party/             # lvgl and unity, downloaded by the build, not in Git
 ```
 
 **Structure Decision**: `core/`, `ui/` and `platform/` are plain CMake libraries that are also ESP-IDF components, so

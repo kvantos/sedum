@@ -3,7 +3,7 @@
 
 #include "internal.h"
 
-#define VERSION 1
+#define VERSION    1
 #define NAME_BYTES 32
 
 typedef struct {

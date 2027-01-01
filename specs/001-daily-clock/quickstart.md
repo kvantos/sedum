@@ -3,9 +3,10 @@
 ## Get the code
 
 ```bash
-git clone --recursive git@github.com:kvantos/sedum.git     # or, in an existing copy:
-git submodule update --init --depth 1
+git clone git@github.com:kvantos/sedum.git
 ```
+
+The first build downloads LVGL (112 MB) and Unity, checks them, and keeps the needed parts in `third_party/`.
 
 ## Workstation: tests and simulator (no ESP-IDF)
 
@@ -17,11 +18,22 @@ cmake -S sim -B build-sim -G Ninja && cmake --build build-sim && ./build-sim/sed
 
 | Key | Action |
 |-----|--------|
-| F, Up, Down, S | FUNCT, +, −, SET (hold the key to hold the button) |
-| T | simulated time: normal, 60× or 3600× |
-| J | jump to 5 seconds before the next alarm or timer |
-| C, B, W, L | sensor on/off, battery level, Wi-Fi symbol, Bluetooth symbol |
-| R | restart the device, keeping stored data |
+| F, Up, Down, S | FUNCT, +, −, SET (hold the key to hold the button, or use the mouse) |
+| T | simulated time: normal, 10×, 60× or 600× |
+| J | jump to 5 seconds before the next alarm, timer or snooze |
+| C, B, W, L | next temperature or no sensor, next battery level or none, Wi-Fi symbol, Bluetooth symbol |
+| R | unexpected restart; timers go on |
+| P | restart after the battery was removed: the clock is lost, settings stay |
+
+Settings are kept in `sim-data/` in the current folder, or in the one given with `--data`. Delete it for a new device.
+
+Without a window, `--keys` plays a script. Here it opens the settings and saves the screen as a picture:
+
+```bash
+./build-sim/sedum-sim --data /tmp/demo --keys "s:3100 w:2000 =/tmp/settings.pbm"
+```
+
+`f + - s` press a button, `:3100` gives the milliseconds, `w:` waits, and the other keys work as in the window.
 
 ## Device
 

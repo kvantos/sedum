@@ -4,8 +4,8 @@
 #include <stdint.h>
 
 // C_() gives a word a context, for words that translate differently in different places.
-#define SED_CTX "\004"
-#define N_(text) text
+#define SED_CTX        "\004"
+#define N_(text)       text
 #define NC_(ctx, text) ctx SED_CTX text
 
 // The translation, or the English text if there is none.

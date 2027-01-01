@@ -5,7 +5,7 @@
 #include "internal.h"
 #include "sedum/city.h"
 
-#define MAX_VOLUME 10
+#define MAX_VOLUME   10
 #define DEFAULT_YEAR 2027 // shown while the clock has never been set
 
 static int wrap(int value, int step, int min, int max)
@@ -45,8 +45,9 @@ static int parts(const sed_state *s, uint8_t f)
 
 int sed_form_fields(const sed_state *s, uint8_t fields[MAX_FIELDS])
 {
-    static const uint8_t main_fields[] = {F_TIME, F_DATE, F_HOME, F_SECOND, F_HOUR_FORMAT, F_TEMPERATURE, F_DATE_FORMAT,
-                                          F_WEEK_START, F_LANGUAGE, F_VOLUME, F_INTERVAL, F_POWER_OFF};
+    static const uint8_t main_fields[] = {F_TIME,        F_DATE,        F_HOME,        F_SECOND,
+                                          F_HOUR_FORMAT, F_TEMPERATURE, F_DATE_FORMAT, F_WEEK_START,
+                                          F_LANGUAGE,    F_VOLUME,      F_INTERVAL,    F_POWER_OFF};
     static const uint8_t timer_fields[] = {F_TIMER_1, F_TIMER_2, F_TIMER_3};
     _Static_assert(COUNT(main_fields) <= MAX_FIELDS, "too many fields");
     int n = 0;
@@ -124,7 +125,8 @@ void sed_field_open(sed_state *s, uint8_t f)
 
 bool sed_field_at_limit(const sed_state *s, int direction)
 {
-    return s->nav.field == F_VOLUME && ((direction < 0 && s->nav.value[0] <= 0) || (direction > 0 && s->nav.value[0] >= MAX_VOLUME));
+    return s->nav.field == F_VOLUME &&
+           ((direction < 0 && s->nav.value[0] <= 0) || (direction > 0 && s->nav.value[0] >= MAX_VOLUME));
 }
 
 void sed_field_step(sed_state *s, int direction, int speed)
@@ -248,7 +250,8 @@ static int save_field(sed_state *s, sed_effects *out)
         uint32_t t = (uint32_t)(v[0] * 3600 + v[1] * 60 + v[2]);
         if (t == 0) t = 1;
         *length_of(s, f) = t;
-        if (f != F_TIMER_LENGTH && s->timer[f - F_TIMER_1].state == SED_TIMER_READY) s->timer[f - F_TIMER_1].length_s = t;
+        if (f != F_TIMER_LENGTH && s->timer[f - F_TIMER_1].state == SED_TIMER_READY)
+            s->timer[f - F_TIMER_1].length_s = t;
         sed_save(out, SED_REC_TIMERS);
         return -1;
     }
@@ -272,9 +275,7 @@ static int save_field(sed_state *s, sed_effects *out)
         s->clock_known = true;
         save_time(s, sed_seconds_from_civil(&c) + passed, out);
         return -1;
-    case F_HOME:
-        s->clock.home_zone = zone_chosen(s);
-        break;
+    case F_HOME: s->clock.home_zone = zone_chosen(s); break;
     case F_SECOND: s->clock.second_zone = zone_chosen(s); break;
     case F_HOUR_FORMAT: s->clock.hour12 = v[0]; break;
     case F_TEMPERATURE: s->clock.fahrenheit = v[0]; break;
@@ -345,15 +346,18 @@ void sed_field_confirmed(sed_state *s, sed_effects *out)
 
 const char *sed_field_name(const sed_state *s, uint8_t f)
 {
-    static const char *const names[] = {
-        [F_TIME] = N_("Time"), [F_DATE] = N_("Date"), [F_HOME] = N_("Home"), [F_SECOND] = N_("2nd zone"),
-        [F_HOUR_FORMAT] = N_("Hours"), [F_TEMPERATURE] = N_("Degrees"), [F_DATE_FORMAT] = N_("Date as"),
-        [F_WEEK_START] = N_("Week from"), [F_LANGUAGE] = N_("Language"), [F_VOLUME] = N_("Volume"),
-        [F_INTERVAL] = N_("Update"), [F_POWER_OFF] = N_("Power off"), [F_SNOOZE] = N_("Snooze"),
-        [F_TIMER_1] = N_("Timer 1"), [F_TIMER_2] = N_("Timer 2"), [F_TIMER_3] = N_("Timer 3"),
-        [F_TIMER_LENGTH] = N_("Length"), [F_ALARM_ON] = N_("Alarm"), [F_ALARM_TIME] = N_("Time"),
-        [F_ALARM_REPEAT] = N_("Repeat"), [F_ALARM_DAYS] = N_("Days"), [F_ALARM_DATE] = N_("Date"),
-        [F_ALARM_MONTH_DAY] = N_("Day"), [F_ALARM_DELETE] = N_("Delete")};
+    static const char *const names[] = {[F_TIME] = N_("Time"),           [F_DATE] = N_("Date"),
+                                        [F_HOME] = N_("Home"),           [F_SECOND] = N_("2nd zone"),
+                                        [F_HOUR_FORMAT] = N_("Hours"),   [F_TEMPERATURE] = N_("Degrees"),
+                                        [F_DATE_FORMAT] = N_("Date as"), [F_WEEK_START] = N_("Week from"),
+                                        [F_LANGUAGE] = N_("Language"),   [F_VOLUME] = N_("Volume"),
+                                        [F_INTERVAL] = N_("Update"),     [F_POWER_OFF] = N_("Power off"),
+                                        [F_SNOOZE] = N_("Snooze"),       [F_TIMER_1] = N_("Timer 1"),
+                                        [F_TIMER_2] = N_("Timer 2"),     [F_TIMER_3] = N_("Timer 3"),
+                                        [F_TIMER_LENGTH] = N_("Length"), [F_ALARM_ON] = N_("Alarm"),
+                                        [F_ALARM_TIME] = N_("Time"),     [F_ALARM_REPEAT] = N_("Repeat"),
+                                        [F_ALARM_DAYS] = N_("Days"),     [F_ALARM_DATE] = N_("Date"),
+                                        [F_ALARM_MONTH_DAY] = N_("Day"), [F_ALARM_DELETE] = N_("Delete")};
     return _(names[f]);
 }
 

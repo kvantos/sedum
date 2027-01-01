@@ -67,9 +67,7 @@ void sed_stopwatch_job(sed_state *s, sed_job job, int64_t steady)
         if (w->lap_count < SED_MAX_LAPS) w->lap[w->lap_count++] = sed_stopwatch_time(w, steady);
         else w->laps_full = true;
         break;
-    case JOB_OLDER:
-        w->lap_page = (w->lap_page + 1) * SED_ROWS_LAPS < w->lap_count ? w->lap_page + 1 : 0;
-        break;
+    case JOB_OLDER: w->lap_page = (w->lap_page + 1) * SED_ROWS_LAPS < w->lap_count ? w->lap_page + 1 : 0; break;
     default: *w = (sed_stopwatch){0}; break;
     }
 }

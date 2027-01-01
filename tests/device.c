@@ -4,7 +4,12 @@ device dev;
 
 int64_t utc_ms(int y, int mo, int d, int h, int mi, int s)
 {
-    sed_civil c = {.year = y, .month = (uint8_t)mo, .day = (uint8_t)d, .hour = (uint8_t)h, .minute = (uint8_t)mi, .second = (uint8_t)s};
+    sed_civil c = {.year = y,
+                   .month = (uint8_t)mo,
+                   .day = (uint8_t)d,
+                   .hour = (uint8_t)h,
+                   .minute = (uint8_t)mi,
+                   .second = (uint8_t)s};
     return sed_seconds_from_civil(&c) * 1000;
 }
 
@@ -51,7 +56,8 @@ void dev_restart(bool unexpected, int64_t off_for)
     dev.off = false;
     sed_init(&dev.s);
     for (int r = 0; r < SED_RECORDS; r++)
-        if (dev.stored_size[r]) TEST_ASSERT_TRUE(sed_record_read(&dev.s, (sed_record)r, dev.stored[r], dev.stored_size[r]));
+        if (dev.stored_size[r])
+            TEST_ASSERT_TRUE(sed_record_read(&dev.s, (sed_record)r, dev.stored[r], dev.stored_size[r]));
     start(known, unexpected);
 }
 

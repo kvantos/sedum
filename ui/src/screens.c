@@ -5,11 +5,11 @@
 #include "draw.h"
 
 #define MIDDLE (SED_WIDTH / 2)
-#define INNER (SED_WIDTH - 2 * MARGIN)
-#define TOP 35     // below the bar and the upper labels
+#define INNER  (SED_WIDTH - 2 * MARGIN)
+#define TOP    35  // below the bar and the upper labels
 #define BOTTOM 184 // above the lower labels
 
-#define TEXT_FONTS &sedum_text_14, &sedum_text_12
+#define TEXT_FONTS   &sedum_text_14, &sedum_text_12
 #define NUMBER_FONTS &sedum_digits_56, &sedum_digits_40, &sedum_digits_32, &sedum_bold_24
 
 // Left and right text in one row, or in two if they are too long. Returns the height.
@@ -52,8 +52,10 @@ static void draw_main(const sed_view *v)
     struct {
         bool on;
         const char *symbol;
-    } marks[] = {{v->mark_timer, SYMBOL_TIMER}, {v->mark_stopwatch, SYMBOL_STOPWATCH},
-                 {v->mark_muted, SYMBOL_MUTED}, {v->mark_missed, SYMBOL_MISSED}};
+    } marks[] = {{v->mark_timer, SYMBOL_TIMER},
+                 {v->mark_stopwatch, SYMBOL_STOPWATCH},
+                 {v->mark_muted, SYMBOL_MUTED},
+                 {v->mark_missed, SYMBOL_MISSED}};
     int x = SED_WIDTH - MARGIN;
     for (int i = 0; i < 4; i++)
         if (marks[i].on) put(x, BOTTOM - 13, RIGHT, &sedum_symbols, marks[i].symbol, false), x -= 16;
@@ -86,8 +88,9 @@ static bool only_digits(const char *text) { return text[strspn(text, "0123456789
 static void draw_edit(const sed_view *v)
 {
     put(MIDDLE, TOP + 5, CENTER, &sedum_bold_16, v->title, false);
-    const lv_font_t *font = only_digits(v->value) ? FITTING(v->value, INNER, &sedum_digits_40, &sedum_digits_32)
-                                                  : FITTING(v->value, INNER, &sedum_bold_24, &sedum_bold_16, &sedum_text_12);
+    const lv_font_t *font = only_digits(v->value)
+                                ? FITTING(v->value, INNER, &sedum_digits_40, &sedum_digits_32)
+                                : FITTING(v->value, INNER, &sedum_bold_24, &sedum_bold_16, &sedum_text_12);
     // The part being changed is inverted.
     char part[3][64];
     int from = v->mark_from, length = v->mark_length;

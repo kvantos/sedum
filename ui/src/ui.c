@@ -25,7 +25,8 @@ static void check_place(int x, int y, int w, int h, const char *text)
 {
     if (x < 0 || y < 0 || x + w > SED_WIDTH || y + h > SED_HEIGHT) fault("cut off", text);
     for (int i = 0; i < placed_count; i++)
-        if (x < placed[i].x2 && placed[i].x1 < x + w && y < placed[i].y2 && placed[i].y1 < y + h) fault("overlaps", text);
+        if (x < placed[i].x2 && placed[i].x1 < x + w && y < placed[i].y2 && placed[i].y1 < y + h)
+            fault("overlaps", text);
     if (placed_count < 64) {
         placed[placed_count].x1 = x, placed[placed_count].y1 = y;
         placed[placed_count].x2 = x + w, placed[placed_count++].y2 = y + h;
@@ -50,7 +51,7 @@ int sed_ui_faults(void) { return faults; }
 const char *sed_ui_fault_text(void) { return fault_text; }
 #else
 #define check_place(x, y, w, h, text) ((void)(h))
-#define check_characters(font, text) ((void)0)
+#define check_characters(font, text)  ((void)0)
 #endif
 
 static void flush(lv_display_t *d, const lv_area_t *area, uint8_t *pixels)

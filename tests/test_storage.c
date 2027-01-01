@@ -7,8 +7,15 @@ void setUp(void)
     dev_start(utc_ms(2027, 3, 3, 12, 0, 0));
     dev_zone("Europe/Berlin", "America/North_Dakota/New_Salem");
     for (int i = 0; i < SED_MAX_ALARMS; i++)
-        dev_add_alarm((sed_alarm){.enabled = i & 1, .hour = (uint8_t)(i + 5), .minute = 30, .repeat = (uint8_t)(i % SED_REPEATS),
-                                  .weekdays = 0x15, .month_day = 31, .year = 2028, .month = 2, .day = 29});
+        dev_add_alarm((sed_alarm){.enabled = i & 1,
+                                  .hour = (uint8_t)(i + 5),
+                                  .minute = 30,
+                                  .repeat = (uint8_t)(i % SED_REPEATS),
+                                  .weekdays = 0x15,
+                                  .month_day = 31,
+                                  .year = 2028,
+                                  .month = 2,
+                                  .day = 29});
 }
 void tearDown(void) {}
 

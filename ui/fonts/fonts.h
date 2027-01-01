@@ -7,9 +7,9 @@ extern const lv_font_t sedum_text_12, sedum_text_14, sedum_bold_16, sedum_bold_2
 extern const lv_font_t sedum_digits_56, sedum_digits_40, sedum_digits_32;          // 0-9 : . - / A M P
 extern const lv_font_t sedum_symbols;
 
-#define SYMBOL_TIMER "\uE000"
+#define SYMBOL_TIMER     "\uE000"
 #define SYMBOL_STOPWATCH "\uE001"
-#define SYMBOL_MUTED "\uE002"
-#define SYMBOL_MISSED "\uE003"
-#define SYMBOL_WIFI "\uE004"
+#define SYMBOL_MUTED     "\uE002"
+#define SYMBOL_MISSED    "\uE003"
+#define SYMBOL_WIFI      "\uE004"
 #define SYMBOL_BLUETOOTH "\uE005"

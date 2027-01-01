@@ -7,7 +7,8 @@ static void measure(sed_runner *r, sed_effects *fx)
     const sed_platform *p = r->platform;
     sed_event e[2] = {{.type = SED_EV_CLIMATE}, {.type = SED_EV_BATTERY}};
     bool wanted[2] = {fx->measure_climate, fx->measure_battery};
-    if (wanted[0]) e[0].u.climate.present = p->climate && p->climate(&e[0].u.climate.temp_centi, &e[0].u.climate.humidity);
+    if (wanted[0])
+        e[0].u.climate.present = p->climate && p->climate(&e[0].u.climate.temp_centi, &e[0].u.climate.humidity);
     if (wanted[1]) e[1].u.battery.present = p->battery && p->battery(&e[1].u.battery.percent);
     for (int i = 0; i < 2; i++) {
         if (!wanted[i]) continue;

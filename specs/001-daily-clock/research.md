@@ -93,7 +93,10 @@ GPIO 0, 1, 2, 5, 17 and 18 all belong to the group that works during deep sleep 
 
 ## R9. Drawing
 
-- **Decision**: LVGL v9.6.1 as a Git submodule, 1-bit colour, used by both device and simulator.
+- **Decision**: LVGL v9.6.1, 1-bit colour, used by both device and simulator.
+- **How it gets here**: `cmake/deps.cmake` downloads the release, compares its SHA-256 with the one written there, and
+  unpacks it into `third_party/`. Git submodules were the first choice, but this repository stores objects with
+  SHA-256 and LVGL's uses SHA-1, which Git cannot combine.
 - **Rationale**: layout, text handling and a PC window are ready to use.
 - **Alternatives**: u8g2 or own drawing code (smaller, but layout, text handling and the PC window would be ours to
   write).
@@ -131,7 +134,7 @@ GPIO 0, 1, 2, 5, 17 and 18 all belong to the group that works during deep sleep 
 
 ## R14. Tests
 
-- **Decision**: Unity v2.7.0 (submodule) with CTest for the core. Screens are drawn without a window and compared
+- **Decision**: Unity v2.7.0 (downloaded like LVGL) with CTest for the core. Screens are drawn without a window and compared
   with approved pictures. Tests run separately and in parallel.
 - **Alternatives**: ESP-IDF's Linux target (experimental, not needed when the core has no ESP-IDF code); QEMU (does
   not emulate this board's I2C, SPI, I2S or buttons).
@@ -145,6 +148,7 @@ GPIO 0, 1, 2, 5, 17 and 18 all belong to the group that works during deep sleep 
 
 - **Decision** (approved by the maintainer after comparing rendered 200×200 screens):
   - Victor Mono Bold, about 56 pixels, digits only: clock, timer and stopwatch
+  - Terminus Bold 24: the value being edited, and the title of an alert
   - Terminus 14: normal text, labels, top bar. Terminus Bold 16: dates, laps, selected rows. Terminus 12: where
     space is tight, such as long place names
 - **Rationale**: the screen has no grey. Terminus is drawn pixel by pixel for this case, and includes Cyrillic.
@@ -152,6 +156,8 @@ GPIO 0, 1, 2, 5, 17 and 18 all belong to the group that works during deep sleep 
   at 13–16 pixels.
 - **How**: `tools/gen_font.py` converts Terminus (BDF files) and Victor Mono (TTF) into LVGL's format at 1 bit per
   pixel. The results are committed, so building needs no font tools.
+- **Cyrillic**: Terminus draws д, в, и, й in a handwritten style. Its own variants `dv1` and `ij1` give the printed
+  shapes, and are applied.
 - **Licence**: both use the SIL Open Font License 1.1. Their licence files are included, and the converted fonts get
   names of our own, because "Terminus Font" is a reserved name.
 - **Alternatives**: Latin Modern (thin strokes break up at 184 dpi), LVGL's own fonts (made for grey edges).

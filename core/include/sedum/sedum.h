@@ -6,12 +6,12 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define SED_MAX_ALARMS 10
-#define SED_TIMERS 3
-#define SED_MAX_LAPS 20
-#define SED_ALERTS (SED_MAX_ALARMS + SED_TIMERS)
+#define SED_MAX_ALARMS  10
+#define SED_TIMERS      3
+#define SED_MAX_LAPS    20
+#define SED_ALERTS      (SED_MAX_ALARMS + SED_TIMERS)
 #define SED_MAX_TIMER_S (99 * 3600 + 59 * 60 + 59)
-#define SED_NEVER INT64_MAX
+#define SED_NEVER       INT64_MAX
 // 8 KB of slow memory stays powered during deep sleep; the last picture needs 5,000 bytes of it.
 #define SED_MAX_STATE_BYTES 2048
 
@@ -20,7 +20,13 @@ typedef enum { SED_BTN_FUNCT, SED_BTN_PLUS, SED_BTN_MINUS, SED_BTN_SET, SED_BTN_
 // ---- settings and data (data-model.md) ----
 
 typedef enum { SED_DST_AUTO, SED_DST_ON, SED_DST_OFF } sed_dst_mode;
-typedef enum { SED_DATE_YMD, SED_DATE_DMY_DOT, SED_DATE_DMY_SLASH, SED_DATE_MDY_SLASH, SED_DATE_FORMATS } sed_date_format;
+typedef enum {
+    SED_DATE_YMD,
+    SED_DATE_DMY_DOT,
+    SED_DATE_DMY_SLASH,
+    SED_DATE_MDY_SLASH,
+    SED_DATE_FORMATS
+} sed_date_format;
 typedef enum { SED_LANG_EN, SED_LANG_RU, SED_LANG_FR, SED_LANG_ES, SED_LANG_DE, SED_LANGS } sed_language;
 typedef enum { SED_UPDATE_1_MIN, SED_UPDATE_5_MIN, SED_UPDATE_MANUAL, SED_UPDATES } sed_update_interval;
 
@@ -71,7 +77,13 @@ typedef struct {
     int64_t lap[SED_MAX_LAPS]; // total time at each lap
 } sed_stopwatch;
 
-typedef enum { SED_ALERT_NONE, SED_ALERT_WAITING, SED_ALERT_RINGING, SED_ALERT_SNOOZED, SED_ALERT_MISSED } sed_alert_state;
+typedef enum {
+    SED_ALERT_NONE,
+    SED_ALERT_WAITING,
+    SED_ALERT_RINGING,
+    SED_ALERT_SNOOZED,
+    SED_ALERT_MISSED
+} sed_alert_state;
 
 // Positions 0..9 belong to the alarms, 10..12 to the timers.
 typedef struct {
@@ -97,13 +109,13 @@ typedef enum { SED_FORM_SETTINGS, SED_FORM_ALARM } sed_form;
 
 typedef struct {
     uint8_t app, mode, form, row;
-    uint8_t edit_from;  // mode to return to after editing
-    uint8_t field;      // what is being edited or confirmed
-    uint8_t part;       // which part of it, such as hours or minutes
-    uint8_t message;    // sed_message, shown until the next press
-    int32_t value[7];   // unsaved value
-    uint8_t alarm_row;  // selection in the alarm list
-    uint8_t alarm;      // alarm being edited; equal to alarm_count for a new one
+    uint8_t edit_from; // mode to return to after editing
+    uint8_t field;     // what is being edited or confirmed
+    uint8_t part;      // which part of it, such as hours or minutes
+    uint8_t message;   // sed_message, shown until the next press
+    int32_t value[7];  // unsaved value
+    uint8_t alarm_row; // selection in the alarm list
+    uint8_t alarm;     // alarm being edited; equal to alarm_count for a new one
     sed_alarm draft;
     uint8_t timer;      // selected timer
     int64_t idle_since; // steady ms
@@ -112,7 +124,7 @@ typedef struct {
 typedef struct {
     uint8_t phase;
     uint8_t repeats;
-    int64_t at; // steady ms: when to act next
+    int64_t at;   // steady ms: when to act next
     int64_t down; // steady ms of the press
 } sed_press;
 
@@ -123,8 +135,8 @@ typedef struct {
     uint8_t partials; // partial updates since the last full one
     int8_t ringing;   // alert position, or -1
     uint8_t alarm_count;
-    int64_t now;        // chip ms of the latest event
-    int64_t correction; // chip ms minus steady ms
+    int64_t now;            // chip ms of the latest event
+    int64_t correction;     // chip ms minus steady ms
     int64_t alarms_checked; // UTC s: alarms up to here have been handled
     int64_t drawn_steady;
     sed_clock_settings clock;

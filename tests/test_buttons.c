@@ -6,7 +6,8 @@ void tearDown(void) {}
 static void test_button_with_hold_job_acts_on_release(void)
 {
     dev_down(FUNCT);
-    TEST_ASSERT_EQUAL(SED_APP_ALARMS, (dev_up(FUNCT), dev.s.nav.app)); // Main: FUNCT has no hold job, but the next app counts
+    TEST_ASSERT_EQUAL(SED_APP_ALARMS,
+                      (dev_up(FUNCT), dev.s.nav.app)); // Main: FUNCT has no hold job, but the next app counts
     dev_down(FUNCT);
     dev_time(900);
     TEST_ASSERT_EQUAL(SED_APP_ALARMS, dev.s.nav.app);

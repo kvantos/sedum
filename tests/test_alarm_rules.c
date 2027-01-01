@@ -43,7 +43,8 @@ static void test_daily(void)
 
 static void test_weekdays(void)
 {
-    dev_add_alarm((sed_alarm){.enabled = true, .hour = 8, .repeat = SED_WEEKDAYS, .weekdays = 1 << 0 | 1 << 6, .month_day = 1});
+    dev_add_alarm(
+        (sed_alarm){.enabled = true, .hour = 8, .repeat = SED_WEEKDAYS, .weekdays = 1 << 0 | 1 << 6, .month_day = 1});
     rings_at(utc_ms(2027, 3, 7, 7, 0, 0)); // Sunday
     rings_at(utc_ms(2027, 3, 8, 7, 0, 0)); // Monday
     rings_at(utc_ms(2027, 3, 14, 7, 0, 0));
@@ -51,7 +52,8 @@ static void test_weekdays(void)
 
 static void test_on_date(void)
 {
-    dev_add_alarm((sed_alarm){.enabled = true, .hour = 0, .repeat = SED_ON_DATE, .year = 2028, .month = 2, .day = 29, .month_day = 1});
+    dev_add_alarm((sed_alarm){
+        .enabled = true, .hour = 0, .repeat = SED_ON_DATE, .year = 2028, .month = 2, .day = 29, .month_day = 1});
     rings_at(utc_ms(2028, 2, 28, 23, 0, 0));
     TEST_ASSERT_FALSE(dev.s.alarm[0].enabled);
 }

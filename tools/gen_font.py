@@ -2,6 +2,7 @@
 """Converts the fonts in ui/fonts/README.md to LVGL's format, 1 bit per pixel. The results are committed.
 
 Usage: tools/gen_font.py TERMINUS_FOLDER VictorMono-Bold.ttf       (needs Pillow)
+First apply alt/dv1.diff and alt/ij1.diff in the Terminus folder, see ui/fonts/README.md.
 """
 import sys
 from pathlib import Path
@@ -177,7 +178,7 @@ def main():
     for name, file in (("sedum_text_12", "ter-u12n"), ("sedum_text_14", "ter-u14n"), ("sedum_bold_16", "ter-u16b"),
                        ("sedum_bold_24", "ter-u24b")):
         glyphs, ascent, descent = read_bdf(terminus / f"{file}.bdf")
-        write(name, f"Terminus 4.49.1, {file}", {c: glyphs[c] for c in TEXT if c in glyphs}, ascent, descent)
+        write(name, f"Terminus 4.49.1 with dv1 and ij1, {file}", {c: glyphs[c] for c in TEXT if c in glyphs}, ascent, descent)
     for pixels in (56, 40, 32):
         write(f"sedum_digits_{pixels}", f"Victor Mono Bold, {pixels} pixels", *read_ttf(victor, pixels, DIGITS))
     symbols = {c: (13, 1, 0, art.split()) for c, art in SYMBOLS.items()}

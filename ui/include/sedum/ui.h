@@ -1,10 +1,11 @@
-// Draws a view into a 200x200 picture with 1 bit per pixel: 25 bytes per line, leftmost pixel in the highest bit, 1 = white.
+// Draws a view into a 200x200 picture with 1 bit per pixel: 25 bytes per line, leftmost pixel in the highest bit, 1 =
+// white.
 #pragma once
 
 #include "sedum/view.h"
 
-#define SED_WIDTH 200
-#define SED_HEIGHT 200
+#define SED_WIDTH         200
+#define SED_HEIGHT        200
 #define SED_PICTURE_BYTES (SED_WIDTH / 8 * SED_HEIGHT)
 
 // The corner of the screen nearest to each button, where its label belongs.
