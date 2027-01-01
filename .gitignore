@@ -62,3 +62,5 @@ sdkconfig
 sdkconfig.old
 sim-data/
 __pycache__/
+# left by the picture test when started here
+/*.pbm
