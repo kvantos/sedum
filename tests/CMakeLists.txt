@@ -22,7 +22,7 @@ foreach(file ${tests})
     get_filename_component(name ${file} NAME_WE)
     add_executable(${name} ${file})
     target_link_libraries(${name} PRIVATE device sedum_ui sedum_platform)
-    target_include_directories(${name} PRIVATE ../sim)
+    target_include_directories(${name} PRIVATE ../sim ../ui/src)
     target_compile_definitions(${name} PRIVATE DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data"
         SCREENS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/screens")
     sedum_strict(${name})

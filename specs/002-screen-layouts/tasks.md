@@ -5,9 +5,9 @@
 
 ## Phase 1: Smoother lines
 
-- [ ] T001 Draw hands, ticks and circles by the rules of research R1 in `ui/src/pixels.c`, and use them in `ui/src/dial.c`
-- [ ] T002 Test that the dial is mirror-symmetric and lines keep their width, in `tests/test_pixels.c`
-- [ ] T003 Look at all faces at several times, then approve the pictures in `tests/screens/` as the base for SC-001
+- [x] T001 Draw hands, ticks and circles by the rules of research R1 in `ui/src/pixels.c`, and use them in `ui/src/dial.c`
+- [x] T002 Test that the dial is mirror-symmetric and lines keep their width, in `tests/test_pixels.c`
+- [x] T003 Look at all faces at several times, then approve the pictures in `tests/screens/` as the base for SC-001
 
 ## Phase 2: Foundation
 

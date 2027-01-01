@@ -23,4 +23,5 @@ else()
     target_include_directories(sedum_ui PUBLIC include PRIVATE src fonts)
     target_link_libraries(sedum_ui PUBLIC sedum_core PRIVATE lvgl)
     sedum_strict(sedum_ui)
+    target_link_libraries(lvgl INTERFACE $<LINK_ONLY:sedum_ui>) # its default font is one of ours
 endif()
