@@ -43,6 +43,6 @@
 
 - [x] T019 Every word with an example in `ui/faces/README.md`, and a test that none is missing
 - [x] T020 `tools/update_po.sh` collects the names of faces
-- [ ] T021 Full test run, build from a fresh clone, and random keys in the simulator
+- [x] T021 Full test run, build from a fresh clone, and random keys in the simulator
 - [ ] T022 Maintainer changes a face and makes a new one with only `ui/faces/README.md` (SC-005)
 - [ ] T023 On the board: drawing time, pictures and current from `quickstart.md` (SC-006)
