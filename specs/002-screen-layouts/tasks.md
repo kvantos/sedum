@@ -11,16 +11,16 @@
 
 ## Phase 2: Foundation
 
-- [ ] T004 Describe faces and elements in `ui/src/face.h`
-- [ ] T005 Write text straight into the picture in `ui/src/pixels.c`, equal to LVGL's output
+- [x] T004 Describe faces and elements in `ui/src/face.h`
+- [x] T005 Write text straight into the picture in `ui/src/pixels.c`, equal to LVGL's output
 
 ## Phase 3: User Story 1 - Change a face by editing text (P1)
 
-- [ ] T006 [US1] Generator for tables, names and translators' texts in `tools/gen_faces.py`
-- [ ] T007 [US1] Interpreter for all elements in `ui/src/face.c`
-- [ ] T008 [US1] The five faces in `ui/faces/*.toml`, with shared parts in `ui/faces/parts/`
-- [ ] T009 [US1] Run the generator in `ui/CMakeLists.txt` and `core/CMakeLists.txt`; remove `ui/src/dial.c`
-- [ ] T010 [US1] All approved pictures of Main reproduced without a different dot (SC-001)
+- [x] T006 [US1] Generator for tables, names and translators' texts in `tools/gen_faces.py`
+- [x] T007 [US1] Interpreter for all elements in `ui/src/face.c`
+- [x] T008 [US1] The five faces in `ui/faces/*.toml`, with shared parts in `ui/faces/parts/`
+- [x] T009 [US1] Run the generator in `ui/CMakeLists.txt` and `core/CMakeLists.txt`; remove `ui/src/dial.c`
+- [x] T010 [US1] All approved pictures of Main reproduced without a different dot (SC-001)
 
 ## Phase 4: User Story 2 - Mistakes are found (P1)
 

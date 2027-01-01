@@ -2,7 +2,7 @@
 // is worked out in one eighth of the circle and mirrored.
 #include "pixels.h"
 
-#include "lvgl/lvgl.h"
+#include "draw.h"
 #include "sedum/calendar.h"
 
 static uint8_t *pixels;
@@ -90,5 +90,44 @@ void px_box(int x, int y, int right, int bottom, int round)
     for (int k = 1; k < round; k++) {
         px_dot(x + k, y + round - k, true), px_dot(right - k, y + round - k, true);
         px_dot(x + k, bottom - round + k, true), px_dot(right - k, bottom - round + k, true);
+    }
+}
+
+void px_line(int x1, int y1, int x2, int y2, int width, bool black)
+{
+    int dx = x2 - x1, dy = y2 - y1;
+    bool steep = LV_ABS(dy) > LV_ABS(dx);
+    int long_way = steep ? dy : dx, side_way = steep ? dx : dy, steps = LV_ABS(long_way);
+    for (int i = 0; i <= steps; i++) {
+        int along = long_way < 0 ? -i : i, aside = steps ? nearest((int64_t)i * side_way, steps) : 0;
+        for (int k = 0; k < width; k++) {
+            int across = aside + k - (width - 1) / 2;
+            px_dot(x1 + (steep ? across : along), y1 + (steep ? along : across), black);
+        }
+    }
+}
+
+uint32_t px_next_character(const char *text, uint32_t *i)
+{
+    unsigned char b = (unsigned char)text[(*i)++];
+    int more = b < 0x80 ? 0 : b < 0xE0 ? 1 : b < 0xF0 ? 2 : 3;
+    uint32_t c = more ? b & (0x3Fu >> more) : b;
+    for (; more && text[*i]; more--) c = c << 6 | ((unsigned char)text[(*i)++] & 0x3F);
+    return c;
+}
+
+// Our fonts hold one bit per dot, one row after the other without gaps.
+void px_text(int x, int y, const lv_font_t *font, const char *text, bool black)
+{
+    const lv_font_fmt_txt_dsc_t *dsc = font->dsc;
+    for (uint32_t i = 0; text[i];) {
+        uint32_t c = px_next_character(text, &i);
+        lv_font_glyph_dsc_t g;
+        if (!lv_font_get_glyph_dsc(font, &g, c, 0)) continue;
+        const uint8_t *bits = dsc->glyph_bitmap + dsc->glyph_dsc[g.gid.index].bitmap_index;
+        int left = x + g.ofs_x, top = y + font->line_height - font->base_line - g.box_h - g.ofs_y;
+        for (int k = 0; k < g.box_w * g.box_h; k++)
+            if (bits[k / 8] & 0x80 >> k % 8) px_dot(left + k % g.box_w, top + k / g.box_w, black);
+        x += g.adv_w;
     }
 }

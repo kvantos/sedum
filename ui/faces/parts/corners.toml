@@ -1,0 +1,23 @@
+# The corners beside a dial: next alarm, moon, marks, temperature and humidity.
+
+[[text]]
+text = "{alarm time}"
+at = [2, 18]
+font = "small"
+invert = "snoozed"
+
+[[text]]
+text = "{alarm day}"
+at = [2, 30]
+font = "small"
+invert = "snoozed"
+
+[[text]]
+text = "{climate}"
+at = [198, 169]
+align = "right"
+font = "small"
+
+[[marks]]
+at = [2, 171]
+per_row = 3

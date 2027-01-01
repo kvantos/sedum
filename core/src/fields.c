@@ -31,6 +31,13 @@ static bool is_length(uint8_t f) { return f >= F_TIMER_1 && f <= F_TIMER_LENGTH;
 static bool is_clock(uint8_t f) { return f == F_TIME || f == F_ALARM_TIME; }
 
 // Places are offered in the alphabetical order of the chosen language.
+int sed_face_index(uint8_t number)
+{
+    for (int i = 0; i < sed_face_count; i++)
+        if (sed_faces[i].number == number) return i;
+    return 0;
+}
+
 static uint16_t zone_chosen(const sed_state *s)
 {
     return sed_city_order[s->clock.language][sed_region_first[s->nav.value[0]] + s->nav.value[1]];
@@ -105,7 +112,7 @@ void sed_field_open(sed_state *s, uint8_t f)
     case F_HOUR_FORMAT: v[0] = s->clock.hour12; break;
     case F_TEMPERATURE: v[0] = s->clock.fahrenheit; break;
     case F_DATE_FORMAT: v[0] = s->clock.date_format; break;
-    case F_FACE: v[0] = s->clock.face; break;
+    case F_FACE: v[0] = sed_face_index(s->clock.face); break;
     case F_TURNED: v[0] = s->device.turned; break;
     case F_WEEK_START: v[0] = s->clock.week_from_sunday; break;
     case F_LANGUAGE: v[0] = s->clock.language; break;
@@ -156,7 +163,7 @@ void sed_field_step(sed_state *s, int direction, int speed)
     } else {
         switch (f) {
         case F_DATE_FORMAT: v[0] = wrap(v[0], direction, 0, SED_DATE_FORMATS - 1); break;
-        case F_FACE: v[0] = wrap(v[0], direction, 0, SED_FACES - 1); break;
+        case F_FACE: v[0] = wrap(v[0], direction, 0, sed_face_count - 1); break;
         case F_TURNED: v[0] = wrap(v[0], direction, 0, 3); break;
         case F_LANGUAGE: v[0] = wrap(v[0], direction, 0, SED_LANGS - 1); break;
         case F_INTERVAL: v[0] = wrap(v[0], direction, 0, SED_UPDATES - 1); break;
@@ -286,7 +293,7 @@ static int save_field(sed_state *s, sed_effects *out)
     case F_HOUR_FORMAT: s->clock.hour12 = v[0]; break;
     case F_TEMPERATURE: s->clock.fahrenheit = v[0]; break;
     case F_DATE_FORMAT: s->clock.date_format = (uint8_t)v[0]; break;
-    case F_FACE: s->clock.face = (uint8_t)v[0]; break;
+    case F_FACE: s->clock.face = sed_faces[v[0]].number; break;
     case F_WEEK_START: s->clock.week_from_sunday = v[0]; break;
     case F_LANGUAGE: s->clock.language = (uint8_t)v[0]; break;
     case F_TURNED:
@@ -402,12 +409,7 @@ static void choice_text(const sed_state *s, uint8_t f, int v, char *buf, size_t 
         break;
     }
     case F_TURNED: sed_append(buf, size, "%d°", (int)v * 90); break;
-    case F_FACE: {
-        static const char *const faces[] = {N_("Digital"), N_("Hands, 12 h"), N_("Hands, 24 h"), N_("One hand, 12 h"),
-                                            N_("One hand, 24 h")};
-        sed_append(buf, size, "%s", _(faces[v]));
-        break;
-    }
+    case F_FACE: sed_append(buf, size, "%s", _(sed_faces[v].name)); break;
     case F_WEEK_START: sed_append(buf, size, "%s", sed_weekday_short(s, v ? 6 : 0)); break;
     case F_LANGUAGE: sed_append(buf, size, "%s", sed_language_name((uint8_t)v)); break;
     case F_VOLUME:
@@ -445,7 +447,7 @@ void sed_field_text(const sed_state *s, uint8_t f, char *buf, size_t size)
     case F_HOUR_FORMAT: choice_text(s, f, s->clock.hour12, buf, size); break;
     case F_TEMPERATURE: choice_text(s, f, s->clock.fahrenheit, buf, size); break;
     case F_TURNED: choice_text(s, f, s->device.turned, buf, size); break;
-    case F_FACE: choice_text(s, f, s->clock.face, buf, size); break;
+    case F_FACE: choice_text(s, f, sed_face_index(s->clock.face), buf, size); break;
     case F_DATE_FORMAT: choice_text(s, f, s->clock.date_format, buf, size); break;
     case F_WEEK_START: choice_text(s, f, s->clock.week_from_sunday, buf, size); break;
     case F_LANGUAGE: choice_text(s, f, s->clock.language, buf, size); break;

@@ -228,10 +228,11 @@ static void main_view(const sed_state *s, int64_t utc, sed_view *v)
         if (s->alarm_count) sed_append(v->alarm, sizeof v->alarm, "%s", _("Alarms are inactive"));
         return;
     }
-    v->face = s->clock.face;
+    v->face = sed_faces[sed_face_index(s->clock.face)].number;
     v->info = s->nav.look == SED_LOOK_INFO;
     v->moon = (int16_t)sed_moon_angle(utc);
     v->moon_day = (uint8_t)sed_moon_day(utc);
+    sed_append(v->moon_day_text, sizeof v->moon_day_text, "%d", v->moon_day);
     v->moon_south = sed_zones[s->clock.home_zone].south;
     bool dst, second_dst;
     sed_zone_offset(s->clock.home_zone, s->clock.home_dst, utc, &dst);

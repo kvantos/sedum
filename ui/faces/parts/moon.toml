@@ -1,0 +1,17 @@
+# The moon in the upper right corner, with one dot for each day. With INFO, the number of the day.
+
+[[moon]]
+at = [181, 34]
+radius = 12
+when = "not info"
+
+[[text]]
+text = "{moon day}"
+at = [181, 26]
+align = "center"
+font = "bold"
+when = "info"
+
+[[moon_days]]
+at = [181, 34]
+radius = 16

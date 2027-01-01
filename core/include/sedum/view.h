@@ -34,15 +34,16 @@ typedef struct {
 
     // Main
     bool clock_unset;
-    uint8_t face;           // sed_face
+    uint8_t face;           // number of a face that exists
     char home[64], dst[16]; // dst is empty while it is off
     char second_name[48], second_date[24], second_time[32], alarm[80], as_of[32];
     char temperature[16], humidity[8];
     int16_t moon;     // 0 = new, 90 = first quarter, 180 = full, or -1
     bool moon_south;  // seen from the south, where the light comes from the other side
     uint8_t moon_day; // 1 to 30
-    bool info;        // without hands: show what they cover, and the day of the moon
-    bool snoozed;     // the next alarm is a snoozed one
+    char moon_day_text[4];
+    bool info;    // without hands: show what they cover, and the day of the moon
+    bool snoozed; // the next alarm is a snoozed one
     // The same for faces with hands, in short forms
     int16_t minutes, second_minutes; // since midnight
     char dial_weekday[16], dial_day[4], dial_date[32], dial_second_date[32], dial_climate[16], alarm_day[24],

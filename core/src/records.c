@@ -141,7 +141,7 @@ bool sed_record_read(sed_state *s, sed_record id, const uint8_t *buf, size_t siz
         n.clock.week_from_sunday = get_max(&c, 1, 0, 1);
         n.clock.date_format = (uint8_t)get_max(&c, 1, 0, SED_DATE_FORMATS - 1);
         n.clock.language = (uint8_t)get_max(&c, 1, 0, SED_LANGS - 1);
-        if (c.at < c.size) n.clock.face = (uint8_t)get_max(&c, 1, 0, SED_FACES - 1); // absent in the first simulator
+        if (c.at < c.size) n.clock.face = (uint8_t)get_max(&c, 1, 0, 255); // absent in the first simulator
         break;
     case SED_REC_DEVICE:
         n.device.volume = (uint8_t)get_max(&c, 1, 0, 10);

@@ -24,4 +24,6 @@ typedef struct {
 
 void px_ray(int cx, int cy, const px_ray_shape *r);
 void px_disc(int cx, int cy, int radius, bool black);
+void px_line(int x1, int y1, int x2, int y2, int width, bool black);
+uint32_t px_next_character(const char *text, uint32_t *i);   // moves i behind it
 void px_box(int x, int y, int right, int bottom, int round); // outline; round is 0 to 3
