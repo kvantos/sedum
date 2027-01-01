@@ -48,7 +48,7 @@ description: "Task list for the daily clock"
 - [ ] T013 [P] Tests for calendar functions in `tests/test_calendar.c`: leap years, month ends, weekdays
 - [ ] T014 Implement calendar functions in `core/src/calendar.c`
 - [ ] T015 Implement the event function, app order, holding FUNCT, and the 2-minute return in `core/src/sedum.c`, with tests in `tests/test_navigation.c`
-- [ ] T016 [P] Generate 1-bit fonts and symbols into `ui/fonts/`, with their source and licence in `ui/fonts/README.md`
+- [ ] T016 [P] Write `tools/gen_font.py` and generate the fonts chosen in research.md R16, plus the symbols, into `ui/fonts/`, with sources in `ui/fonts/README.md` and both licence files
 - [ ] T017 Implement drawing into a 1-bit picture in `ui/src/ui.c`, and picture comparison in `tests/screens/`. Keep the space for top bar and labels free from the start, and compare only the app's own area until US6 and US7 add them
 - [ ] T018 Connect core and screens in `sim/main.c`: four keys, simulated time, and files as storage in `sim/storage.c`
 

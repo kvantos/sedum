@@ -93,9 +93,8 @@ GPIO 0, 1, 2, 5, 17 and 18 all belong to the group that works during deep sleep 
 
 ## R9. Drawing
 
-- **Decision**: LVGL v9.6.1 as a Git submodule, 1-bit colour, used by both device and simulator. Fonts are
-  generated at 1 bit per pixel and committed, so building needs no font tool.
-- **Rationale**: normal LVGL fonts use grey edges, which look rough in black and white.
+- **Decision**: LVGL v9.6.1 as a Git submodule, 1-bit colour, used by both device and simulator.
+- **Rationale**: layout, text handling and a PC window are ready to use.
 - **Alternatives**: u8g2 or own drawing code (smaller, but layout, text handling and the PC window would be ours to
   write).
 
@@ -141,3 +140,18 @@ GPIO 0, 1, 2, 5, 17 and 18 all belong to the group that works during deep sleep 
 
 - **Decision**: PSRAM is not used, because it adds sleep current and a 1-bit picture needs 5,000 bytes. Flash: 3 MB
   for the program, 64 KB for settings, 64 KB for crash reports; the rest stays free.
+
+## R16. Fonts
+
+- **Decision** (approved by the maintainer after comparing rendered 200×200 screens):
+  - Victor Mono Bold, about 56 pixels, digits only: clock, timer and stopwatch
+  - Terminus 14: normal text, labels, top bar. Terminus Bold 16: dates, laps, selected rows. Terminus 12: where
+    space is tight, such as long place names
+- **Rationale**: the screen has no grey. Terminus is drawn pixel by pixel for this case, and includes Cyrillic.
+  Its largest size is 32 pixels, so the large digits come from Victor Mono, which is smooth at that size but uneven
+  at 13–16 pixels.
+- **How**: `tools/gen_font.py` converts Terminus (BDF files) and Victor Mono (TTF) into LVGL's format at 1 bit per
+  pixel. The results are committed, so building needs no font tools.
+- **Licence**: both use the SIL Open Font License 1.1. Their licence files are included, and the converted fonts get
+  names of our own, because "Terminus Font" is a reserved name.
+- **Alternatives**: Latin Modern (thin strokes break up at 184 dpi), LVGL's own fonts (made for grey edges).
