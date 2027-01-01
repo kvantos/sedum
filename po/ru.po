@@ -53,6 +53,10 @@ msgid "Language"
 msgstr "Язык"
 
 #: core/src/fields.c
+msgid "Rotation"
+msgstr "Поворот"
+
+#: core/src/fields.c
 msgid "Update"
 msgstr "Обновление"
 
@@ -234,6 +238,66 @@ msgid "UTC"
 msgstr "UTC"
 
 #: core/src/view.c
+msgctxt "month alone"
+msgid "February"
+msgstr "Февраль"
+
+#: core/src/view.c
+msgctxt "month alone"
+msgid "January"
+msgstr "Январь"
+
+#: core/src/view.c
+msgctxt "month alone"
+msgid "March"
+msgstr "Март"
+
+#: core/src/view.c
+msgctxt "month alone"
+msgid "April"
+msgstr "Апрель"
+
+#: core/src/view.c
+msgctxt "month alone"
+msgid "June"
+msgstr "Июнь"
+
+#: core/src/view.c
+msgctxt "month alone"
+msgid "May"
+msgstr "Май"
+
+#: core/src/view.c
+msgctxt "month alone"
+msgid "August"
+msgstr "Август"
+
+#: core/src/view.c
+msgctxt "month alone"
+msgid "July"
+msgstr "Июль"
+
+#: core/src/view.c
+msgctxt "month alone"
+msgid "September"
+msgstr "Сентябрь"
+
+#: core/src/view.c
+msgctxt "month alone"
+msgid "December"
+msgstr "Декабрь"
+
+#: core/src/view.c
+msgctxt "month alone"
+msgid "November"
+msgstr "Ноябрь"
+
+#: core/src/view.c
+msgctxt "month alone"
+msgid "October"
+msgstr "Октябрь"
+
+#: core/src/view.c
 msgctxt "month, short"
 msgid "Apr"
 msgstr "апр"
@@ -410,8 +474,8 @@ msgstr "ДАЛЕЕ"
 
 #: core/src/view.c
 msgctxt "button"
-msgid "REFRESH"
-msgstr "ОБНОВИТЬ"
+msgid "CALENDAR"
+msgstr "КАЛЕНДАРЬ"
 
 #: core/src/view.c
 msgctxt "button"
@@ -485,11 +549,6 @@ msgstr "ИНФО"
 
 #: core/src/view.c
 msgctxt "button"
-msgid "TURN"
-msgstr "ПОВОРОТ"
-
-#: core/src/view.c
-msgctxt "button"
 msgid "NO"
 msgstr "НЕТ"
 
@@ -532,22 +591,8 @@ msgid "Alarms are inactive"
 msgstr "Будильники не работают"
 
 #: core/src/view.c
-msgid "DST OFF"
-msgstr "Летнее: нет"
-
-#: core/src/view.c
-msgid "DST ON"
-msgstr "Летнее: да"
-
-#: core/src/view.c
-msgctxt "dial"
-msgid "DST OFF"
-msgstr "Лето: нет"
-
-#: core/src/view.c
-msgctxt "dial"
-msgid "DST ON"
-msgstr "Лето: да"
+msgid "DST"
+msgstr "Лето"
 
 #: core/src/view.c
 msgid "No alarm set"

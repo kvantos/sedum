@@ -17,9 +17,10 @@ static void test_all_values(void)
     TEST_ASSERT_EQUAL_STRING("14:35", v.time);
     TEST_ASSERT_EQUAL_STRING("Fri, January 1, 2027", v.date);
     TEST_ASSERT_EQUAL_STRING("Berlin", v.home);
-    TEST_ASSERT_EQUAL_STRING("DST OFF", v.dst);
+    TEST_ASSERT_EQUAL_STRING("", v.dst);
     TEST_ASSERT_EQUAL_STRING("Tokyo", v.second_name);
     TEST_ASSERT_EQUAL_STRING("22:35", v.second_time);
+    TEST_ASSERT_EQUAL_STRING("Jan 1", v.second_date);
     TEST_ASSERT_EQUAL_STRING("21.5°C", v.temperature);
     TEST_ASSERT_EQUAL_STRING("45%", v.humidity);
     TEST_ASSERT_EQUAL_STRING("No alarm set", v.alarm);
@@ -31,21 +32,26 @@ static void test_all_values(void)
 static void test_other_day_in_the_second_zone(void)
 {
     dev_until(utc_ms(2027, 1, 1, 15, 0, 0));
-    CHECK_TEXT("00:00 +1", second_time);
+    CHECK_TEXT("00:00", second_time);
+    CHECK_TEXT("Jan 2", second_date);
+    CHECK_TEXT("January 2", dial_second_date);
     dev_zone("Asia/Tokyo", "America/New_York");
-    CHECK_TEXT("10:00 -1", second_time);
+    CHECK_TEXT("10:00", second_time);
+    CHECK_TEXT("Jan 1", second_date);
+    CHECK_TEXT("Sat, January 2, 2027", date);
 }
 
 static void test_daylight_saving(void)
 {
     dev_until(utc_ms(2027, 3, 28, 0, 59, 0));
-    CHECK_TEXT("DST OFF", dst);
+    CHECK_TEXT("", dst);
     CHECK_TEXT("01:59", time);
     dev_time(MINUTE);
-    CHECK_TEXT("DST ON", dst);
+    CHECK_TEXT("DST", dst);
     CHECK_TEXT("03:00", time);
-    dev_zone("Asia/Tokyo", "UTC"); // has none
-    CHECK_TEXT("DST OFF", dst);
+    dev_zone("Asia/Tokyo", "Europe/Berlin"); // Tokyo has none
+    CHECK_TEXT("", dst);
+    CHECK_TEXT("03:00 DST", second_time);
 }
 
 static void test_twelve_hours(void)

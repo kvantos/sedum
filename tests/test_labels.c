@@ -24,9 +24,9 @@ static bool does_something(const scene *s, sed_button b, int ms)
            memcmp(before.nav.value, dev.s.nav.value, sizeof before.nav.value) != 0 ||
            before.nav.message != dev.s.nav.message || memcmp(before.timer, dev.s.timer, sizeof before.timer) != 0 ||
            memcmp(&before.stopwatch, &dev.s.stopwatch, sizeof before.stopwatch) != 0 ||
-           before.nav.info != dev.s.nav.info || before.device.turned != dev.s.device.turned ||
-           memcmp(before.alarm, dev.s.alarm, sizeof before.alarm) != 0 || dev.off ||
-           memcmp(&before.clock, &dev.s.clock, sizeof before.clock) != 0;
+           before.nav.look != dev.s.nav.look || before.nav.month != dev.s.nav.month ||
+           before.device.turned != dev.s.device.turned || memcmp(before.alarm, dev.s.alarm, sizeof before.alarm) != 0 ||
+           dev.off || memcmp(&before.clock, &dev.s.clock, sizeof before.clock) != 0;
 }
 
 static void test_label_exactly_when_there_is_a_job(void)
@@ -38,6 +38,7 @@ static void test_label_exactly_when_there_is_a_job(void)
             scene_start(&scenes[i], SED_LANG_EN);
             dev_view(&v);
             if (dev.s.stopwatch.laps_full && b == MINUS) continue; // LAP only says that the list is full
+            if (!v.has_bar && b == SET) continue; // REFRESH has no label: see test_refresh_without_a_label
             bool press = does_something(&scenes[i], (sed_button)b, 50);
             // Without a hold job, holding is a press, or several that may cancel each other.
             bool hold = press;
@@ -54,6 +55,16 @@ static void test_label_exactly_when_there_is_a_job(void)
 }
 
 // In a list SET opens a value to change it, and in the open value SET sets it.
+static void test_refresh_without_a_label(void)
+{
+    dev_start(utc_ms(2027, 1, 1, 12, 0, 0));
+    CHECK_TEXT("", label[SET].press);
+    CHECK_TEXT("SETUP", label[SET].hold);
+    int full = dev.full_draws;
+    dev_press(SET);
+    TEST_ASSERT_EQUAL(full + 1, dev.full_draws);
+}
+
 static void test_words_for_changing_a_value(void)
 {
     dev_start(utc_ms(2027, 1, 1, 12, 0, 0));
@@ -87,6 +98,7 @@ int main(void)
 {
     UNITY_BEGIN();
     RUN_TEST(test_label_exactly_when_there_is_a_job);
+    RUN_TEST(test_refresh_without_a_label);
     RUN_TEST(test_words_for_changing_a_value);
     RUN_TEST(test_words_change_with_the_state);
     return UNITY_END();

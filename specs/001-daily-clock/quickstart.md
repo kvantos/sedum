@@ -54,7 +54,8 @@ with a protection circuit. The board charges at about 0.2 A, so a full charge ta
 1. All tests pass.
 2. In the simulator, set time, date and both timezones using only the four keys (SC-006).
 3. Choose each of the five languages and look for cut-off or untranslated text (SC-010).
-4. Visit every screen: each has the top bar except Main, and every label matches what its button does. In Main's settings, try each Clock face; on Main, press + to turn the picture and − for information.
+4. Visit every screen: each has the top bar except Main, and every label matches what its button does. In Main's settings, try each Clock face; turn the picture with Rotation; on Main, press + for the calendar
+   and − for information.
 5. Add one alarm of each repeat type and press J for each: all ring.
 6. Start three timers and the stopwatch, change the clock, and check that none of them jumps.
 

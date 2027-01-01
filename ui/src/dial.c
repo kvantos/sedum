@@ -112,25 +112,25 @@ void dial_texts(const sed_view *v)
     put(x + width / 2 + 1, BOX_TOP + 2, CENTER, &sedum_text_12, v->dial_weekday, false);
     put(x + width / 2 + 1, BOX_TOP + 14, CENTER, &sedum_bold_16, v->dial_day, false);
     if (v->info) { // the numbers give way to both places and their times
-        char time[24];
-        snprintf(time, sizeof time, "%s%s%s", v->time, v->am_pm[0] ? " " : "", v->am_pm);
+        char time[48];
+        snprintf(time, sizeof time, "%s%s%s%s%s", v->time, v->am_pm[0] ? " " : "", v->am_pm, v->dst[0] ? " " : "",
+                 v->dst);
         put(CX, CY - 58, CENTER, &sedum_text_12, v->dial_date, false);
         put(CX, CY - 46, CENTER, &sedum_bold_16, time, false);
         put(CX, CY - 30, CENTER, &sedum_text_12, v->home, false);
         put(CX, CY + 18, CENTER, &sedum_text_12, v->second_name, false);
         put(CX, CY + 30, CENTER, &sedum_bold_16, v->second_time, false);
-        put(CX, CY + 47, CENTER, &sedum_text_12, v->dial_climate, false);
+        put(CX, CY + 47, CENTER, &sedum_text_12, v->dial_second_date, false);
     } else {
         numbers(v);
-        put(CX, CY + 20, CENTER, &sedum_text_12, v->dial_climate, false);
+        put(CX, CY + 20, CENTER, &sedum_symbols, v->alarm_time[0] ? SYMBOL_ALARM : SYMBOL_NO_ALARM, false);
         put(CX, CY + 32, CENTER, &sedum_text_12, v->as_of, false);
     }
 
     // The corners beside the dial
     put(MARGIN, 18, LEFT, &sedum_text_12, v->alarm_time, v->snoozed);
     put(MARGIN, 30, LEFT, &sedum_text_12, v->alarm_day, v->snoozed);
-    if (v->alarm_time[0]) put(MARGIN, 43, LEFT, &sedum_symbols, SYMBOL_ALARM, false);
-    put(MARGIN, 169, LEFT, &sedum_text_12, v->dial_dst, false);
+    put(SED_WIDTH - MARGIN, 169, RIGHT, &sedum_text_12, v->dial_climate, false);
 }
 
 static void ticks(const sed_view *v)

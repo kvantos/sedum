@@ -58,6 +58,13 @@ static void test_pictures(void)
     TEST_ASSERT_EQUAL(0, different);
 }
 
+static void test_memory_is_enough(void)
+{
+    draw(&scenes[0], SED_LANG_EN); // the fault of the last drawing, but the most memory of all of them
+    TEST_ASSERT_EQUAL_STRING("", sed_ui_fault_text());
+    printf("LVGL needed %zu bytes\n", sed_ui_memory());
+}
+
 // However the picture is turned, a label is in the corner of its button.
 static void test_labels_stay_beside_their_buttons(void)
 {
@@ -92,6 +99,7 @@ int main(int argc, char **argv)
     }
     UNITY_BEGIN();
     RUN_TEST(test_pictures);
+    RUN_TEST(test_memory_is_enough);
     RUN_TEST(test_labels_stay_beside_their_buttons);
     return UNITY_END();
 }

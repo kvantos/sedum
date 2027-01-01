@@ -20,10 +20,10 @@ The device has four buttons on its side walls. This model applies to every story
 |--------|------|--------|--------|-----------|----------------------|---------------|
 | FUNCT | next app | next app | next app | next app | BACK | SNOOZE |
 | FUNCT, held | – | Main | Main | Main | – | – |
-| + | TURN the picture | previous in list | START / PAUSE | START / STOP | increase | SNOOZE |
+| + | CALENDAR | previous in list | START / PAUSE | START / STOP | increase | SNOOZE |
 | − | INFO / BACK | next in list | NEXT timer | LAP (running) / older laps (stopped) | decrease | SNOOZE |
 | −, held | – | – | RESET | RESET (stopped) | decrease quickly | – |
-| SET | REFRESH | EDIT | EDIT | – | EDIT in the list, SET in an open field | STOP |
+| SET | refresh, without a label | EDIT | EDIT | – | EDIT in the list, SET in an open field | STOP |
 | SET, held 3 s | Main settings | Alarm settings | Timer settings | – | – | – |
 
 Settings and alarm editing first show a list of fields: + and − move up and down, SET opens the field, FUNCT goes back.
@@ -47,9 +47,9 @@ main screen as minutes pass.
 1. **Given** the clock is set, **When** a minute passes with no button pressed, **Then** the screen shows the new
    time without any user action.
 2. **Given** the second timezone is on a different calendar day, **When** the user looks at Main, **Then** the
-   second time is shown with its place name and a mark for the next or previous day.
+   second time is shown with its place name and its date.
 3. **Given** the home timezone is in daylight saving time, **When** the user looks at Main, **Then** the status
-   reads DST ON; after the change back, it reads DST OFF without any user action.
+   reads DST; after the change back, DST disappears without any user action.
 4. **Given** at least one alarm is on, **When** the user looks at Main, **Then** the day and time of the next
    alarm are shown; with none on, the screen says that no alarm is set.
 5. **Given** the main screen is showing, **When** the user presses SET, **Then** temperature and humidity are
@@ -266,10 +266,12 @@ The user chooses how Main shows the time: in digits, or on a round face with han
 3. **Given** the clock is set, **When** Main is shown, **Then** it shows the phase of the moon.
 4. **Given** the clock is not set, **When** Main is shown, **Then** it is digital, whatever face is chosen.
 5. **Given** a face with hands, **When** the user presses −, **Then** the hands disappear and the date with its month,
-   both places and both times are shown, and the day of the moon stands in place of the moon. Pressing − again, or 2
+   both places, both times and the date in the second place are shown, and the day of the moon stands in place of the moon. Pressing − again, or 2
    minutes without a press, brings the hands back.
-6. **Given** Main, **When** the user presses +, **Then** the picture turns by a quarter on every screen, and each label
-   is still beside its button.
+6. **Given** Rotation in Main's settings, **When** the user chooses 90°, **Then** the picture is turned on every screen,
+   and each label is still beside its button.
+7. **Given** Main, **When** the user presses +, **Then** a calendar of this month for the home timezone appears, with
+   today and every day on which an alarm will ring marked. + and − show the next and the previous month, FUNCT goes back.
 
 ### Edge Cases
 
@@ -306,19 +308,23 @@ The user chooses how Main shows the time: in digits, or on a round face with han
 - **FR-044**: Main MUST offer the faces digital (default), hands 12 h, hands 24 h, one hand 12 h and one hand 24 h. The
   choice is kept.
 - **FR-045**: Faces with hands MUST show everything in FR-001, except the names of the two places and AM or PM of the
-  current time, which − shows. The date is the weekday and the day, and the temperature has whole degrees. The small dial of the second timezone is dark from 18:00 to 6:00 there.
+  current time and daylight saving time, which − shows. The date is the weekday and the day, and the temperature has
+  whole degrees. A bell shows that an alarm is set, and a crossed bell that none is. The small dial of the second timezone is dark from 18:00 to 6:00 there.
 - **FR-046**: Main MUST show the phase of the moon, right to within one day, and as seen from the half of the Earth
   where the home timezone lies. Around it, one dot for each day of the moon's month MUST show how many have begun.
 - **FR-048**: − on Main MUST show the day of the moon as a number, and on faces with hands also what the hands cover and
   what the face leaves out. It MUST end after 2 minutes without a press.
-- **FR-049**: + on Main MUST turn the picture by a quarter on all screens, and the choice is kept. Buttons keep their
+- **FR-049**: A setting MUST turn the picture by quarters on all screens, and the choice is kept. Buttons keep their
   jobs, and labels MUST stay beside their buttons.
+- **FR-050**: + on Main MUST show a calendar month of the home timezone with today and the days on which an alarm will
+  ring, from 2024 to 2099, beginning with the chosen first day of the week. It MUST end after 2 minutes without a press.
+- **FR-051**: Main MUST show the date in the second timezone: always when digital, and after − on faces with hands.
 - **FR-047**: Dates MUST show the month by name by default, in the order of the chosen language: in full on Main,
   shortened elsewhere, such as `Fri, Jan 1, 23:12` in the top bar. Formats with numbers stay available.
 - **FR-002**: Main MUST update by itself at the chosen interval: every minute (default), every 5 minutes, or manual
   only.
 - **FR-003**: With any interval other than every minute, Main MUST show the time at which it was drawn.
-- **FR-004**: REFRESH MUST measure temperature and humidity again and redraw the whole screen cleanly.
+- **FR-004**: A short press of SET on Main MUST measure temperature and humidity again and redraw the whole screen cleanly.
 - **FR-005**: Main MUST show the battery level in percent, and marks for a running timer, a running stopwatch, a low
   battery (15% or less), muted sound and a missed alert, whenever they apply.
 
@@ -339,7 +345,8 @@ The user chooses how Main shows the time: in digits, or on a round face with han
 - **FR-011**: The user MUST be able to choose home and second timezones by region and place.
 - **FR-012**: Each timezone MUST have a daylight saving mode of Auto, On or Off. This feature always uses Auto and
   offers no menu to change it.
-- **FR-013**: A timezone without daylight saving MUST show DST OFF.
+- **FR-013**: DST MUST be shown beside the time or place of each timezone while it has daylight saving time, and
+  nothing otherwise.
 - **FR-014**: If the time is unknown, the device MUST say so, and alarms MUST be shown as inactive until it is set.
 
 **Apps, buttons and settings**
@@ -347,11 +354,12 @@ The user chooses how Main shows the time: in digits, or on a round face with han
 - **FR-015**: FUNCT MUST move through Main, Alarms, Timers and Stopwatch in that order and then back to Main.
   Holding it MUST return to Main.
 - **FR-016**: Buttons MUST act as listed in the Button Model.
-- **FR-017**: Every screen MUST label each button that has a job, beside that button.
+- **FR-017**: Every screen MUST label each button that has a job, beside that button. The only exception is refreshing
+  Main with SET, which is rarely needed.
 - **FR-018**: Holding SET for 3 seconds MUST open the settings of the current app. There MUST NOT be a global
   settings app.
 - **FR-019**: Main's settings MUST contain time, date, home and second timezone, 12/24-hour, °C/°F, date format and
-  first day of the week, language and clock face, followed by volume, update interval and power off.
+  first day of the week, language, clock face and rotation, followed by volume, update interval and power off.
 - **FR-020**: Alarm settings MUST contain the snooze length. Timer settings MUST contain the default length of each
   timer.
 - **FR-021**: Alarms, settings and timer defaults MUST survive restart, power off and an empty battery.

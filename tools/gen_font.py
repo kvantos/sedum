@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 OUT = Path(__file__).resolve().parent.parent / "ui/fonts"
 TEXT = (set(range(0x20, 0x7F)) | set(range(0xA1, 0x180)) - {0xAD} | set(range(0x218, 0x21C)) | set(range(0x400, 0x460))
-        | {0x490, 0x491} | {ord(c) for c in "–—‘’‚“”„•…€№−→▲▼"})
+        | {0x490, 0x491} | {ord(c) for c in "–—‘’‚“”„•…€№−←→▲▼"})
 DIGITS = {ord(c) for c in "0123456789:.-/ AMP"}
 
 SYMBOLS = {  # used through the names in ui/fonts/fonts.h
@@ -98,6 +98,18 @@ SYMBOLS = {  # used through the names in ui/fonts/fonts.h
 .#########.
 ....###....
 ...........""",  # alarm: bell
+    0xE007: """
+#....#.....
+.#..###....
+..##...#...
+..##....#..
+..#.#...#..
+..#..#..#..
+..#...#.#..
+.#.....#.#.
+.########..
+....######.
+..........#""",  # no alarm: crossed bell
 }
 
 

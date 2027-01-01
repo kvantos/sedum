@@ -17,9 +17,11 @@ typedef enum {
     JOB_NEXT_APP,
     JOB_HOME,
     JOB_REFRESH,
-    JOB_TURN,
     JOB_INFO,
-    JOB_INFO_END,
+    JOB_CALENDAR,
+    JOB_FACE, // back from one of these two
+    JOB_NEXT_MONTH,
+    JOB_LAST_MONTH,
     JOB_SETTINGS,
     JOB_UP,
     JOB_DOWN,
@@ -47,6 +49,7 @@ typedef enum {
 sed_job sed_job_for(const sed_state *s, sed_button b, bool held);
 const char *sed_job_label(const sed_state *s, sed_job job);
 bool sed_job_repeats(sed_job job);
+bool sed_has_bar(const sed_state *s); // every screen except Main's faces
 
 // ---- fields of settings and alarm editing ----
 typedef enum {
@@ -60,7 +63,8 @@ typedef enum {
     F_WEEK_START,
     F_LANGUAGE,
     F_FACE,
-    F_VOLUME,
+    F_VOLUME, // from here on in the record of the device
+    F_TURNED,
     F_INTERVAL,
     F_POWER_OFF,
     F_SNOOZE,
@@ -76,7 +80,7 @@ typedef enum {
     F_ALARM_MONTH_DAY,
     F_ALARM_DELETE
 } sed_field;
-#define MAX_FIELDS 13
+#define MAX_FIELDS 14
 
 typedef enum { MSG_NONE, MSG_PAST, MSG_NO_DAY, MSG_NO_CLOCK, MSG_LAPS_FULL } sed_message;
 
@@ -98,7 +102,8 @@ void sed_clock_set(sed_state *s, int64_t new_utc, sed_effects *out);
 #define ALARM_NEVER INT64_MAX
 int64_t sed_alarm_next(const sed_state *s, const sed_alarm *a, int64_t after_utc);
 void sed_alarms_check(sed_state *s, sed_effects *out);
-int64_t sed_alarms_next(const sed_state *s, int *which); // UTC s, from the last check
+int64_t sed_alarms_next(const sed_state *s, int *which);          // UTC s, from the last check
+uint32_t sed_alarm_days(const sed_state *s, int year, int month); // days on which one will ring; bit 0 is the 1st
 void sed_alerts_check(sed_state *s, sed_effects *out);
 int64_t sed_alerts_next(const sed_state *s); // steady ms
 void sed_alert_stop(sed_state *s, sed_effects *out);
@@ -127,5 +132,6 @@ typedef struct {
 // Adds to buf. parts may be NULL.
 void sed_format_date(const sed_state *s, int year, int month, int day, date_style style, char *buf, size_t size,
                      date_parts *parts);
+int sed_weekday_at(const sed_state *s, int column); // with the chosen first day of the week
 const char *sed_weekday_short(const sed_state *s, int weekday);
 const char *sed_place(const sed_state *s, uint16_t zone);

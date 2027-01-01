@@ -23,7 +23,7 @@ static int date_part(const sed_state *s, int part)
     return parts.order[part];
 }
 
-static int weekday_at(const sed_state *s, int part) { return s->clock.week_from_sunday ? (part + 6) % 7 : part; }
+int sed_weekday_at(const sed_state *s, int column) { return s->clock.week_from_sunday ? (column + 6) % 7 : column; }
 
 static bool is_date(uint8_t f) { return f == F_DATE || f == F_ALARM_DATE; }
 static bool is_zone(uint8_t f) { return f == F_HOME || f == F_SECOND; }
@@ -49,7 +49,7 @@ int sed_form_fields(const sed_state *s, uint8_t fields[MAX_FIELDS])
 {
     static const uint8_t main_fields[] = {F_TIME,        F_DATE,        F_HOME,       F_SECOND,   F_HOUR_FORMAT,
                                           F_TEMPERATURE, F_DATE_FORMAT, F_WEEK_START, F_LANGUAGE, F_FACE,
-                                          F_VOLUME,      F_INTERVAL,    F_POWER_OFF};
+                                          F_TURNED,      F_VOLUME,      F_INTERVAL,   F_POWER_OFF};
     static const uint8_t timer_fields[] = {F_TIMER_1, F_TIMER_2, F_TIMER_3};
     _Static_assert(COUNT(main_fields) <= MAX_FIELDS, "too many fields");
     int n = 0;
@@ -106,6 +106,7 @@ void sed_field_open(sed_state *s, uint8_t f)
     case F_TEMPERATURE: v[0] = s->clock.fahrenheit; break;
     case F_DATE_FORMAT: v[0] = s->clock.date_format; break;
     case F_FACE: v[0] = s->clock.face; break;
+    case F_TURNED: v[0] = s->device.turned; break;
     case F_WEEK_START: v[0] = s->clock.week_from_sunday; break;
     case F_LANGUAGE: v[0] = s->clock.language; break;
     case F_VOLUME: v[0] = s->device.volume; break;
@@ -115,7 +116,7 @@ void sed_field_open(sed_state *s, uint8_t f)
     case F_ALARM_TIME: v[0] = n->draft.hour, v[1] = n->draft.minute; break;
     case F_ALARM_REPEAT: v[0] = n->draft.repeat; break;
     case F_ALARM_DAYS:
-        for (int i = 0; i < 7; i++) v[i] = n->draft.weekdays >> weekday_at(s, i) & 1;
+        for (int i = 0; i < 7; i++) v[i] = n->draft.weekdays >> sed_weekday_at(s, i) & 1;
         break;
     case F_ALARM_DATE: v[0] = n->draft.year, v[1] = n->draft.month, v[2] = n->draft.day; break;
     case F_ALARM_MONTH_DAY: v[0] = n->draft.month_day; break;
@@ -156,6 +157,7 @@ void sed_field_step(sed_state *s, int direction, int speed)
         switch (f) {
         case F_DATE_FORMAT: v[0] = wrap(v[0], direction, 0, SED_DATE_FORMATS - 1); break;
         case F_FACE: v[0] = wrap(v[0], direction, 0, SED_FACES - 1); break;
+        case F_TURNED: v[0] = wrap(v[0], direction, 0, 3); break;
         case F_LANGUAGE: v[0] = wrap(v[0], direction, 0, SED_LANGS - 1); break;
         case F_INTERVAL: v[0] = wrap(v[0], direction, 0, SED_UPDATES - 1); break;
         case F_ALARM_REPEAT: v[0] = wrap(v[0], direction, 0, SED_REPEATS - 1); break;
@@ -206,7 +208,7 @@ static int save_alarm_field(sed_state *s, uint8_t f, sed_effects *out)
     case F_ALARM_DATE: a.year = (uint16_t)v[0], a.month = (uint8_t)v[1], a.day = (uint8_t)v[2]; break;
     case F_ALARM_DAYS:
         a.weekdays = 0;
-        for (int i = 0; i < 7; i++) a.weekdays |= (uint8_t)(v[i] << weekday_at(s, i));
+        for (int i = 0; i < 7; i++) a.weekdays |= (uint8_t)(v[i] << sed_weekday_at(s, i));
         if (!a.weekdays) {
             n->message = MSG_NO_DAY;
             return f;
@@ -287,6 +289,10 @@ static int save_field(sed_state *s, sed_effects *out)
     case F_FACE: s->clock.face = (uint8_t)v[0]; break;
     case F_WEEK_START: s->clock.week_from_sunday = v[0]; break;
     case F_LANGUAGE: s->clock.language = (uint8_t)v[0]; break;
+    case F_TURNED:
+        s->device.turned = (uint8_t)v[0];
+        sed_need_redraw(out, SED_REDRAW_FULL);
+        break;
     case F_VOLUME: s->device.volume = (uint8_t)v[0]; break;
     case F_INTERVAL: s->device.update_interval = (uint8_t)v[0]; break;
     default: s->device.snooze_minutes = (uint8_t)v[0];
@@ -355,15 +361,15 @@ const char *sed_field_name(const sed_state *s, uint8_t f)
                                         [F_HOME] = N_("Home"),           [F_SECOND] = N_("2nd zone"),
                                         [F_HOUR_FORMAT] = N_("Hours"),   [F_TEMPERATURE] = N_("Degrees"),
                                         [F_DATE_FORMAT] = N_("Date as"), [F_WEEK_START] = N_("Week from"),
-                                        [F_FACE] = N_("Clock face"),     [F_LANGUAGE] = N_("Language"),
-                                        [F_VOLUME] = N_("Volume"),       [F_INTERVAL] = N_("Update"),
-                                        [F_POWER_OFF] = N_("Power off"), [F_SNOOZE] = N_("Snooze"),
-                                        [F_TIMER_1] = N_("Timer 1"),     [F_TIMER_2] = N_("Timer 2"),
-                                        [F_TIMER_3] = N_("Timer 3"),     [F_TIMER_LENGTH] = N_("Length"),
-                                        [F_ALARM_ON] = N_("Alarm"),      [F_ALARM_TIME] = N_("Time"),
-                                        [F_ALARM_REPEAT] = N_("Repeat"), [F_ALARM_DAYS] = N_("Days"),
-                                        [F_ALARM_DATE] = N_("Date"),     [F_ALARM_MONTH_DAY] = N_("Day"),
-                                        [F_ALARM_DELETE] = N_("Delete")};
+                                        [F_FACE] = N_("Clock face"),     [F_TURNED] = N_("Rotation"),
+                                        [F_LANGUAGE] = N_("Language"),   [F_VOLUME] = N_("Volume"),
+                                        [F_INTERVAL] = N_("Update"),     [F_POWER_OFF] = N_("Power off"),
+                                        [F_SNOOZE] = N_("Snooze"),       [F_TIMER_1] = N_("Timer 1"),
+                                        [F_TIMER_2] = N_("Timer 2"),     [F_TIMER_3] = N_("Timer 3"),
+                                        [F_TIMER_LENGTH] = N_("Length"), [F_ALARM_ON] = N_("Alarm"),
+                                        [F_ALARM_TIME] = N_("Time"),     [F_ALARM_REPEAT] = N_("Repeat"),
+                                        [F_ALARM_DAYS] = N_("Days"),     [F_ALARM_DATE] = N_("Date"),
+                                        [F_ALARM_MONTH_DAY] = N_("Day"), [F_ALARM_DELETE] = N_("Delete")};
     return _(names[f]);
 }
 
@@ -377,7 +383,7 @@ static void days_text(const sed_state *s, uint8_t days, char *buf, size_t size)
 {
     buf[0] = 0;
     for (int i = 0; i < 7; i++) {
-        int d = weekday_at(s, i);
+        int d = sed_weekday_at(s, i);
         if (days >> d & 1) sed_append(buf, size, "%s%s", buf[0] ? " " : "", sed_weekday_short(s, d));
     }
 }
@@ -395,6 +401,7 @@ static void choice_text(const sed_state *s, uint8_t f, int v, char *buf, size_t 
         sed_format_date(&as, 2027, 12, 31, DATE_YEAR, buf, size, NULL);
         break;
     }
+    case F_TURNED: sed_append(buf, size, "%d°", (int)v * 90); break;
     case F_FACE: {
         static const char *const faces[] = {N_("Digital"), N_("Hands, 12 h"), N_("Hands, 24 h"), N_("One hand, 12 h"),
                                             N_("One hand, 24 h")};
@@ -437,6 +444,7 @@ void sed_field_text(const sed_state *s, uint8_t f, char *buf, size_t size)
     case F_SECOND: sed_append(buf, size, "%s", sed_place(s, s->clock.second_zone)); break;
     case F_HOUR_FORMAT: choice_text(s, f, s->clock.hour12, buf, size); break;
     case F_TEMPERATURE: choice_text(s, f, s->clock.fahrenheit, buf, size); break;
+    case F_TURNED: choice_text(s, f, s->device.turned, buf, size); break;
     case F_FACE: choice_text(s, f, s->clock.face, buf, size); break;
     case F_DATE_FORMAT: choice_text(s, f, s->clock.date_format, buf, size); break;
     case F_WEEK_START: choice_text(s, f, s->clock.week_from_sunday, buf, size); break;
@@ -504,13 +512,13 @@ void sed_field_view(const sed_state *s, sed_view *v)
         int day = sed_weekday(sed_days_from_date(e[0], e[1], e[2]));
         sed_append(v->message, sizeof v->message, "%s", sed_weekday_short(s, day));
     } else if (f == F_ALARM_DAYS) {
-        int d = weekday_at(s, n->part);
+        int d = sed_weekday_at(s, n->part);
         sed_append(v->value, size, "%s ", sed_weekday_short(s, d));
         v->mark_from = (uint8_t)strlen(v->value);
         sed_append(v->value, size, "%s", e[n->part] ? C_("day", "Yes") : C_("day", "No"));
         v->mark_length = (uint8_t)(strlen(v->value) - v->mark_from);
         uint8_t days = 0;
-        for (int i = 0; i < 7; i++) days |= (uint8_t)(e[i] << weekday_at(s, i));
+        for (int i = 0; i < 7; i++) days |= (uint8_t)(e[i] << sed_weekday_at(s, i));
         days_text(s, days, v->message, sizeof v->message);
     } else {
         choice_text(s, f, e[0], v->value, size);

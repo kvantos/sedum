@@ -32,8 +32,8 @@ static int put_centered(int y, const char *text)
     return 16;
 }
 
-// Small symbols in the lower right corner, from the right. Returns where free space ends.
-static int draw_marks(const sed_view *v, int per_row)
+// Small symbols in a lower corner, in rows of up to per_row. Returns the width of the lowest row.
+static int draw_marks(const sed_view *v, side corner, int per_row)
 {
     const struct {
         bool on;
@@ -45,11 +45,11 @@ static int draw_marks(const sed_view *v, int per_row)
     int n = 0;
     for (int i = 0; i < 4; i++) {
         if (!marks[i].on) continue;
-        put(SED_WIDTH - MARGIN - n % per_row * 15, BOTTOM - 13 - n / per_row * 13, RIGHT, &sedum_symbols,
-            marks[i].symbol, false);
+        int from_edge = MARGIN + n % per_row * 15, y = BOTTOM - 13 - n / per_row * 13;
+        put(corner == LEFT ? from_edge : SED_WIDTH - from_edge, y, corner, &sedum_symbols, marks[i].symbol, false);
         n++;
     }
-    return SED_WIDTH - MARGIN - (n < per_row ? n : per_row) * 15;
+    return (n < per_row ? n : per_row) * 15;
 }
 
 static void draw_digital(const sed_view *v)
@@ -64,14 +64,16 @@ static void draw_digital(const sed_view *v)
         y += put_wrapped(y, 60, &sedum_text_14, v->message) + 3;
     } else {
         y += put_pair(y, v->home, v->dst);
-        y += put_pair(y, v->second_name, v->second_time);
+        char second[64];
+        snprintf(second, sizeof second, "%s, %s", v->second_date, v->second_time);
+        y += put_pair(y, v->second_name, second);
     }
     char climate[32];
     snprintf(climate, sizeof climate, "%s  %s", v->temperature, v->humidity);
     y += put_centered(y, climate);
     y += put_centered(y, v->alarm);
-    int free = draw_marks(v, 4);
-    put(MARGIN, BOTTOM - 14, LEFT, FITTING(v->as_of, free - MARGIN, TEXT_FONTS), v->as_of, false);
+    int marks = draw_marks(v, RIGHT, 4);
+    put(MARGIN, BOTTOM - 14, LEFT, FITTING(v->as_of, INNER - marks, TEXT_FONTS), v->as_of, false);
 }
 
 static void draw_main(const sed_view *v)
@@ -82,7 +84,25 @@ static void draw_main(const sed_view *v)
     }
     dial_texts(v);
     moon_text(v);
-    draw_marks(v, 3);
+    draw_marks(v, LEFT, 3);
+}
+
+// Today is inverted, and a day with an alarm has a bar below its number.
+static void draw_calendar(const sed_view *v)
+{
+    const int column = INNER / 7, top = TOP + 30, row = 20;
+    put(MIDDLE, TOP - 1, CENTER, &sedum_bold_16, v->title, false);
+    for (int i = 0; i < 7; i++)
+        put(MARGIN + i * column + column / 2, TOP + 16, CENTER, &sedum_text_12, v->column[i], false);
+    for (int day = 1; day <= v->days; day++) {
+        int place = v->first_column + day - 1, x = MARGIN + place % 7 * column, y = top + place / 7 * row;
+        char text[12];
+        snprintf(text, sizeof text, "%d", day);
+        bool today = day == v->today;
+        if (today) put_box(x + 2, y, column - 4, row - 1, true);
+        put(x + column / 2, y + 1, CENTER, today ? &sedum_bold_16 : &sedum_text_14, text, today);
+        if (v->alarm_days >> (day - 1) & 1) put_box(x + column / 2 - 6, y + 15, 12, 2, !today);
+    }
 }
 
 static void put_row(const sed_view *v, int i, int y, int height)
@@ -92,7 +112,7 @@ static void put_row(const sed_view *v, int i, int y, int height)
     snprintf(both, sizeof both, "%s %s", v->row[i].left, v->row[i].right);
     const lv_font_t *font = fitting(both, INNER - 2, fonts, 2);
     bool inverted = v->selected == i;
-    if (inverted) put_box(0, y, SED_WIDTH, height);
+    if (inverted) put_box(0, y, SED_WIDTH, height, true);
     int text_y = y + (height - font->line_height) / 2;
     put(MARGIN + 1, text_y, LEFT, font, v->row[i].left, inverted);
     put(SED_WIDTH - MARGIN - 1, text_y, RIGHT, font, v->row[i].right, inverted);
@@ -139,7 +159,7 @@ static void draw_big(const sed_view *v)
 
 static void draw_alert(const sed_view *v)
 {
-    put_box(0, 38, SED_WIDTH, 32);
+    put_box(0, 38, SED_WIDTH, 32, true);
     put(MIDDLE, 42, CENTER, &sedum_bold_24, v->title, true);
     const lv_font_t *font = FITTING(v->big, INNER, NUMBER_FONTS);
     put(MIDDLE, 110 - font->line_height / 2, CENTER, font, v->big, false);
@@ -157,6 +177,7 @@ void draw_screen(const sed_view *v)
 {
     switch (v->screen) {
     case SED_SCREEN_MAIN: draw_main(v); break;
+    case SED_SCREEN_CALENDAR: draw_calendar(v); break;
     case SED_SCREEN_LIST: draw_list(v); break;
     case SED_SCREEN_EDIT: draw_edit(v); break;
     case SED_SCREEN_BIG: draw_big(v); break;

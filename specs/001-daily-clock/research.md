@@ -86,7 +86,7 @@ GPIO 0, 1, 2, 5, 17 and 18 all belong to the group that works during deep sleep 
   are checked against the panel's datasheet and Waveshare's example.
 - **Partial update**: needs the previous picture in the controller. Since its power is off during sleep, the driver
   first sends the previous picture again from retained memory.
-- **Full refresh**: on REFRESH, on the first start, and after 30 partial updates, to clear ghosting.
+- **Full refresh**: on SET on Main, on the first start, and after 30 partial updates, to clear ghosting.
 - **Licence**: Waveshare's example has no licence file for this driver, so it is used as a reference and not
   copied. Waveform tables are data needed to drive the panel; their source is named in a comment.
 - **SPIKE S4**: partial update after the panel's power was off; the real update times; ghosting after 30 updates.

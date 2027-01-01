@@ -28,6 +28,8 @@ typedef enum {
     SED_DATE_MDY_SLASH,
     SED_DATE_FORMATS
 } sed_date_format;
+// What Main shows for a while: the face, what the hands cover together with the day of the moon, or the calendar.
+typedef enum { SED_LOOK_FACE, SED_LOOK_INFO, SED_LOOK_CALENDAR } sed_look;
 // How Main shows the time. One hand: only the hour hand, read on a finer scale.
 typedef enum { SED_FACE_DIGITAL, SED_FACE_12, SED_FACE_24, SED_FACE_ONE_12, SED_FACE_ONE_24, SED_FACES } sed_face;
 typedef enum { SED_LANG_EN, SED_LANG_RU, SED_LANG_FR, SED_LANG_ES, SED_LANG_DE, SED_LANGS } sed_language;
@@ -124,7 +126,8 @@ typedef struct {
     sed_alarm draft;
     uint8_t timer;      // selected timer
     int64_t idle_since; // steady ms
-    bool info;          // Main shows what the hands cover, and the day of the moon
+    uint8_t look;       // sed_look
+    int16_t month;      // shown in the calendar: year * 12 + month from 0
 } sed_nav;
 
 typedef struct {

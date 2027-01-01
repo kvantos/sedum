@@ -45,6 +45,26 @@ int64_t sed_alarms_next(const sed_state *s, int *which)
     return best;
 }
 
+uint32_t sed_alarm_days(const sed_state *s, int year, int month)
+{
+    uint32_t days = 0;
+    int32_t first = sed_days_from_date(year, month, 1), count = sed_days_in_month(year, month);
+    int64_t start = sed_local_to_utc(s->clock.home_zone, s->clock.home_dst, (int64_t)first * 86400) - 1;
+    for (int i = 0; i < s->alarm_count; i++) {
+        const sed_alarm *a = &s->alarm[i];
+        if (!a->enabled) continue;
+        bool once = a->repeat == SED_ONCE; // only the next time from now, not from the start of that month
+        int64_t t = once || start < s->alarms_checked ? s->alarms_checked : start;
+        while ((t = sed_alarm_next(s, a, t)) != ALARM_NEVER) {
+            int32_t day = (int32_t)sed_floor_div(sed_home_local(s, t), 86400) - first;
+            if (day >= count) break;
+            if (day >= 0) days |= 1u << day;
+            if (once) break;
+        }
+    }
+    return days;
+}
+
 void sed_alarms_check(sed_state *s, sed_effects *out)
 {
     if (!s->clock_known) return;

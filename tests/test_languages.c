@@ -46,9 +46,9 @@ static void test_every_place(void)
             dev.s.clock.home_zone = dev.s.clock.second_zone = z;
             draw(sed_zones[z].name, l);
             dev.s.clock.face = SED_FACE_12;
-            dev.s.nav.info = true;
+            dev.s.nav.look = SED_LOOK_INFO;
             draw(sed_zones[z].name, l);
-            dev.s.nav.info = false;
+            dev.s.nav.look = SED_LOOK_FACE;
             dev.s.nav.mode = SED_MODE_LIST;
             draw(sed_zones[z].name, l);
             dev.s.nav.row = 3;
@@ -68,6 +68,7 @@ static void test_every_month(void)
     for (int l = 0; l < SED_LANGS; l++) {
         for (int month = 1; month <= 12; month++) {
             dev_start(utc_ms(2027, month, 28, 22, 58, 0));
+            dev_zone("Europe/Berlin", "America/New_York"); // both have DST in summer
             dev.s.clock.language = (uint8_t)l;
             dev.s.clock.hour12 = true;
             dev.s.device.update_interval = SED_UPDATE_5_MIN;
@@ -80,11 +81,17 @@ static void test_every_month(void)
                 dev.s.clock.face = (uint8_t)f;
                 for (int t = 0; t < 8; t++) {
                     dev.s.device.turned = (uint8_t)(t % 4);
-                    dev.s.nav.info = t >= 4;
+                    dev.s.nav.look = t >= 4 ? SED_LOOK_INFO : SED_LOOK_FACE;
                     draw("a face", l);
                 }
             }
-            dev_press(FUNCT);
+            dev.s.nav.look = SED_LOOK_FACE;
+            dev_press(PLUS);
+            for (int t = 0; t < 4; t++) {
+                dev.s.device.turned = (uint8_t)t;
+                draw("the calendar", l);
+            }
+            dev_press_n(FUNCT, 2);
             draw("the bar", l);
         }
     }

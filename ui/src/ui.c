@@ -47,11 +47,24 @@ static void check_characters(const lv_font_t *font, const char *text)
     }
 }
 
+// LVGL leaves out what it has no memory for, without a word. A quarter has to stay free.
+static size_t memory_used;
+
+static void check_memory(void)
+{
+    lv_mem_monitor_t m;
+    lv_mem_monitor(&m);
+    if (m.max_used > memory_used) memory_used = m.max_used;
+    if (m.max_used > m.total_size / 4 * 3) fault("too little memory", "");
+}
+
+size_t sed_ui_memory(void) { return memory_used; }
 int sed_ui_faults(void) { return faults; }
 const char *sed_ui_fault_text(void) { return fault_text; }
 #else
 #define check_place(x, y, w, h, text) ((void)(h))
 #define check_characters(font, text)  ((void)0)
+#define check_memory()                ((void)0)
 #endif
 
 static void flush(lv_display_t *d, const lv_area_t *area, uint8_t *pixels)
@@ -95,6 +108,7 @@ void put(int x, int y, side align, const lv_font_t *font, const char *text, bool
     check_place(x, y, w, font->line_height, text);
     check_characters(font, text);
     lv_obj_t *label = lv_label_create(lv_screen_active());
+    check_memory();
     lv_label_set_long_mode(label, LV_LABEL_LONG_MODE_CLIP);
     lv_label_set_text(label, text);
     lv_obj_set_style_text_font(label, font, 0);
@@ -124,11 +138,11 @@ int put_wrapped(int y, int max_height, const lv_font_t *font, const char *text)
     return size.y;
 }
 
-void put_box(int x, int y, int w, int h)
+void put_box(int x, int y, int w, int h, bool black)
 {
     lv_obj_t *box = lv_obj_create(lv_screen_active());
     lv_obj_remove_style_all(box);
-    lv_obj_set_style_bg_color(box, lv_color_black(), 0);
+    lv_obj_set_style_bg_color(box, black ? lv_color_black() : lv_color_white(), 0);
     lv_obj_set_style_bg_opa(box, LV_OPA_COVER, 0);
     lv_obj_set_size(box, w, h);
     lv_obj_set_pos(box, x, y);
@@ -171,7 +185,7 @@ static void draw_bar(const sed_view *v)
     const lv_font_t *font =
         FITTING(text, draw_status(v, SED_WIDTH - MARGIN, 1) - 2 * MARGIN, &sedum_text_14, &sedum_text_12);
     put(MARGIN, 1, LEFT, font, text, false);
-    put_box(0, 16, SED_WIDTH, 1);
+    put_box(0, 16, SED_WIDTH, 1, true);
 }
 
 // The corner of the turned picture that is nearest to a button. Buttons stay where they are, so labels move.
@@ -252,6 +266,7 @@ void sed_ui_draw(const sed_view *v, uint8_t *picture)
     if (!picture) return;
     lv_obj_invalidate(lv_screen_active());
     lv_refr_now(display);
+    check_memory(); // drawing takes some too
     uint8_t *drawn = buffer + 8;
     if (v->screen == SED_SCREEN_MAIN) {
         if (v->face != SED_FACE_DIGITAL) dial_shapes(v, drawn);

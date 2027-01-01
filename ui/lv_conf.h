@@ -4,7 +4,7 @@
 
 #define LV_COLOR_FORMAT_DEFAULT LV_COLOR_FORMAT_I1
 #define LV_USE_STDLIB_MALLOC LV_STDLIB_BUILTIN
-#define LV_MEM_SIZE (24 * 1024)
+#define LV_MEM_SIZE (64 * 1024) // the calendar has the most texts; tests check that a quarter stays free
 #define LV_USE_OS LV_OS_NONE
 #define LV_USE_LOG 0
 #define LV_DRAW_SW_COMPLEX 0

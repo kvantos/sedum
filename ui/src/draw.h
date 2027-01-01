@@ -13,7 +13,7 @@ int width_of(const lv_font_t *font, const char *text);
 void put(int x, int y, side align, const lv_font_t *font, const char *text, bool inverted);
 // Several lines within the whole width; returns their height.
 int put_wrapped(int y, int max_height, const lv_font_t *font, const char *text);
-void put_box(int x, int y, int w, int h);
+void put_box(int x, int y, int w, int h, bool black);
 // The first of the fonts in which the text fits, or the last one.
 const lv_font_t *fitting(const char *text, int width, const lv_font_t *const fonts[], int count);
 #define FITTING(text, width, ...)                                                                                      \

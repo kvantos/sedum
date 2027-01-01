@@ -23,6 +23,17 @@ void sed_format_time(const sed_state *s, int hour, int minute, char *buf, size_t
     else sed_append(buf, size, "%02d:%02d %s", (hour + 11) % 12 + 1, minute, hour < 12 ? "AM" : "PM");
 }
 
+// The month on its own, which has another form than with a day in some languages.
+static const char *month_alone(const sed_state *s, int month)
+{
+    static const char *const names[12] = {
+        NC_("month alone", "January"), NC_("month alone", "February"), NC_("month alone", "March"),
+        NC_("month alone", "April"),   NC_("month alone", "May"),      NC_("month alone", "June"),
+        NC_("month alone", "July"),    NC_("month alone", "August"),   NC_("month alone", "September"),
+        NC_("month alone", "October"), NC_("month alone", "November"), NC_("month alone", "December")};
+    return _(names[month - 1]);
+}
+
 static const char *month_name(const sed_state *s, int month, bool full)
 {
     static const char *const names[2][12] = {
@@ -82,21 +93,31 @@ const char *sed_place(const sed_state *s, uint16_t zone)
 
 const char *sed_job_label(const sed_state *s, sed_job job)
 {
-    static const char *const labels[JOB_COUNT] = {
-        [JOB_NEXT_APP] = NC_("button", "NEXT"),   [JOB_HOME] = NC_("button", "HOME"),
-        [JOB_REFRESH] = NC_("button", "REFRESH"), [JOB_SETTINGS] = NC_("button", "SETUP"),
-        [JOB_UP] = NC_("button", "UP"),           [JOB_DOWN] = NC_("button", "DOWN"),
-        [JOB_EDIT] = NC_("button", "EDIT"),       [JOB_ADD] = NC_("button", "ADD"),
-        [JOB_START] = NC_("button", "START"),     [JOB_PAUSE] = NC_("button", "PAUSE"),
-        [JOB_STOP] = NC_("button", "STOP"),       [JOB_RESET] = NC_("button", "RESET"),
-        [JOB_LAP] = NC_("button", "LAP"),         [JOB_OLDER] = NC_("button", "OLDER"),
-        [JOB_BACK] = NC_("button", "BACK"),       [JOB_OK] = NC_("button", "SET"),
-        [JOB_TURN] = NC_("button", "TURN"),       [JOB_INFO] = NC_("button", "INFO"),
-        [JOB_INFO_END] = NC_("button", "BACK"),   [JOB_OPEN] = NC_("button", "EDIT"),
-        [JOB_YES] = NC_("button", "YES"),         [JOB_NO] = NC_("button", "NO"),
-        [JOB_ALERT_STOP] = NC_("button", "STOP"), [JOB_SNOOZE] = NC_("button", "SNOOZE")};
-    if (job == JOB_NONE) return "";
-    if (job == JOB_NEXT_TIMER) { // names the timer it leads to
+    static const char *const labels[JOB_COUNT] = {[JOB_NEXT_APP] = NC_("button", "NEXT"),
+                                                  [JOB_HOME] = NC_("button", "HOME"),
+                                                  [JOB_CALENDAR] = NC_("button", "CALENDAR"),
+                                                  [JOB_SETTINGS] = NC_("button", "SETUP"),
+                                                  [JOB_UP] = NC_("button", "UP"),
+                                                  [JOB_DOWN] = NC_("button", "DOWN"),
+                                                  [JOB_EDIT] = NC_("button", "EDIT"),
+                                                  [JOB_ADD] = NC_("button", "ADD"),
+                                                  [JOB_START] = NC_("button", "START"),
+                                                  [JOB_PAUSE] = NC_("button", "PAUSE"),
+                                                  [JOB_STOP] = NC_("button", "STOP"),
+                                                  [JOB_RESET] = NC_("button", "RESET"),
+                                                  [JOB_LAP] = NC_("button", "LAP"),
+                                                  [JOB_OLDER] = NC_("button", "OLDER"),
+                                                  [JOB_BACK] = NC_("button", "BACK"),
+                                                  [JOB_OK] = NC_("button", "SET"),
+                                                  [JOB_INFO] = NC_("button", "INFO"),
+                                                  [JOB_FACE] = NC_("button", "BACK"),
+                                                  [JOB_OPEN] = NC_("button", "EDIT"),
+                                                  [JOB_YES] = NC_("button", "YES"),
+                                                  [JOB_NO] = NC_("button", "NO"),
+                                                  [JOB_ALERT_STOP] = NC_("button", "STOP"),
+                                                  [JOB_SNOOZE] = NC_("button", "SNOOZE")};
+    if (job == JOB_NONE || job == JOB_REFRESH) return ""; // refreshing by hand is rarely needed: no label
+    if (job == JOB_NEXT_TIMER) {                          // names the timer it leads to
         static const char *const timers[SED_TIMERS] = {NC_("button", "→TIMER 1"), NC_("button", "→TIMER 2"),
                                                        NC_("button", "→TIMER 3")};
         return _(timers[(s->nav.timer + 1) % SED_TIMERS]);
@@ -106,6 +127,8 @@ const char *sed_job_label(const sed_state *s, sed_job job)
         int count = sed_form_fields(s, fields), f = s->nav.row < count ? fields[s->nav.row] : F_TIME;
         if (f == F_POWER_OFF || f == F_ALARM_DELETE) return C_("button", "OK");
     }
+    if (job == JOB_NEXT_MONTH) return "→";
+    if (job == JOB_LAST_MONTH) return "←";
     if (job == JOB_MORE) return "+";
     if (job == JOB_LESS) return "−";
     return _(labels[job]);
@@ -206,15 +229,14 @@ static void main_view(const sed_state *s, int64_t utc, sed_view *v)
         return;
     }
     v->face = s->clock.face;
-    v->info = s->nav.info;
+    v->info = s->nav.look == SED_LOOK_INFO;
     v->moon = (int16_t)sed_moon_angle(utc);
     v->moon_day = (uint8_t)sed_moon_day(utc);
     v->moon_south = sed_zones[s->clock.home_zone].south;
-    bool dst;
+    bool dst, second_dst;
     sed_zone_offset(s->clock.home_zone, s->clock.home_dst, utc, &dst);
     sed_append(v->home, sizeof v->home, "%s", sed_place(s, s->clock.home_zone));
-    sed_append(v->dst, sizeof v->dst, "%s", dst ? _("DST ON") : _("DST OFF"));
-    sed_append(v->dial_dst, sizeof v->dial_dst, "%s", dst ? C_("dial", "DST ON") : C_("dial", "DST OFF"));
+    if (dst) sed_append(v->dst, sizeof v->dst, "%s", _("DST"));
 
     int64_t home = sed_home_local(s, utc);
     sed_civil h = sed_civil_from_seconds(home);
@@ -223,13 +245,14 @@ static void main_view(const sed_state *s, int64_t utc, sed_view *v)
     sed_append(v->dial_day, sizeof v->dial_day, "%d", h.day);
     sed_format_date(s, h.year, h.month, h.day, DATE_DAY, v->dial_date, sizeof v->dial_date, NULL);
 
-    int64_t there = utc + sed_zone_offset(s->clock.second_zone, s->clock.second_dst, utc, NULL);
-    int days = (int)(sed_floor_div(there, 86400) - sed_floor_div(home, 86400));
+    int64_t there = utc + sed_zone_offset(s->clock.second_zone, s->clock.second_dst, utc, &second_dst);
     sed_civil c = sed_civil_from_seconds(there);
     v->second_minutes = (int16_t)(c.hour * 60 + c.minute);
     sed_append(v->second_name, sizeof v->second_name, "%s", sed_place(s, s->clock.second_zone));
     sed_format_time(s, c.hour, c.minute, v->second_time, sizeof v->second_time);
-    if (days) sed_append(v->second_time, sizeof v->second_time, " %+d", days);
+    if (second_dst) sed_append(v->second_time, sizeof v->second_time, " %s", _("DST"));
+    sed_format_date(s, c.year, c.month, c.day, DATE_SHORT, v->second_date, sizeof v->second_date, NULL);
+    sed_format_date(s, c.year, c.month, c.day, DATE_DAY, v->dial_second_date, sizeof v->dial_second_date, NULL);
 
     int64_t when = next_ring(s, &v->snoozed);
     if (when == ALARM_NEVER) {
@@ -249,6 +272,23 @@ static void main_view(const sed_state *s, int64_t utc, sed_view *v)
 }
 
 // ---- other screens ----
+
+static void calendar_view(const sed_state *s, int64_t utc, sed_view *v)
+{
+    int year = s->nav.month / 12, month = s->nav.month % 12 + 1;
+    v->screen = SED_SCREEN_CALENDAR;
+    sed_append(v->title, sizeof v->title, "%s %d", month_alone(s, month), year);
+    int first = sed_weekday(sed_days_from_date(year, month, 1));
+    for (int i = 0; i < 7; i++) {
+        int weekday = sed_weekday_at(s, i);
+        sed_append(v->column[i], sizeof v->column[i], "%s", sed_weekday_short(s, weekday));
+        if (weekday == first) v->first_column = (uint8_t)i;
+    }
+    v->days = (uint8_t)sed_days_in_month(year, month);
+    sed_civil now = sed_civil_from_seconds(sed_home_local(s, utc));
+    if (now.year == year && now.month == month) v->today = now.day;
+    v->alarm_days = sed_alarm_days(s, year, month);
+}
 
 // Chooses which rows are visible, and returns the first.
 static int scroll(sed_view *v, int selected, int count)
@@ -386,7 +426,7 @@ void sed_view_build(const sed_state *s, int64_t chip_ms, sed_view *v)
     int64_t steady = sed_steady(s, chip_ms), utc = sed_utc(chip_ms);
     *v = (sed_view){.selected = -1, .has_bar = true};
     bool alert = s->ringing >= 0;
-    v->has_bar = alert || s->nav.mode != SED_MODE_VIEW || s->nav.app != SED_APP_MAIN;
+    v->has_bar = sed_has_bar(s);
     v->turned = s->device.turned;
     status_view(s, utc, v);
     for (int b = 0; b < SED_BTN_COUNT; b++) {
@@ -399,6 +439,7 @@ void sed_view_build(const sed_state *s, int64_t chip_ms, sed_view *v)
     else if (s->nav.mode == SED_MODE_LIST) list_view(s, v);
     else if (s->nav.mode == SED_MODE_EDIT) v->screen = SED_SCREEN_EDIT, sed_field_view(s, v);
     else if (s->nav.mode == SED_MODE_CONFIRM) confirm_view(s, v);
+    else if (s->nav.app == SED_APP_MAIN && v->has_bar) calendar_view(s, utc, v);
     else if (s->nav.app == SED_APP_MAIN) main_view(s, utc, v);
     else if (s->nav.app == SED_APP_ALARMS) alarms_view(s, v);
     else if (s->nav.app == SED_APP_TIMERS) timers_view(s, steady, v);

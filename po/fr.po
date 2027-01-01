@@ -53,6 +53,10 @@ msgid "Language"
 msgstr "Langue"
 
 #: core/src/fields.c
+msgid "Rotation"
+msgstr "Rotation"
+
+#: core/src/fields.c
 msgid "Update"
 msgstr "Mise à jour"
 
@@ -234,6 +238,66 @@ msgid "UTC"
 msgstr "UTC"
 
 #: core/src/view.c
+msgctxt "month alone"
+msgid "February"
+msgstr "Février"
+
+#: core/src/view.c
+msgctxt "month alone"
+msgid "January"
+msgstr "Janvier"
+
+#: core/src/view.c
+msgctxt "month alone"
+msgid "March"
+msgstr "Mars"
+
+#: core/src/view.c
+msgctxt "month alone"
+msgid "April"
+msgstr "Avril"
+
+#: core/src/view.c
+msgctxt "month alone"
+msgid "June"
+msgstr "Juin"
+
+#: core/src/view.c
+msgctxt "month alone"
+msgid "May"
+msgstr "Mai"
+
+#: core/src/view.c
+msgctxt "month alone"
+msgid "August"
+msgstr "Août"
+
+#: core/src/view.c
+msgctxt "month alone"
+msgid "July"
+msgstr "Juillet"
+
+#: core/src/view.c
+msgctxt "month alone"
+msgid "September"
+msgstr "Septembre"
+
+#: core/src/view.c
+msgctxt "month alone"
+msgid "December"
+msgstr "Décembre"
+
+#: core/src/view.c
+msgctxt "month alone"
+msgid "November"
+msgstr "Novembre"
+
+#: core/src/view.c
+msgctxt "month alone"
+msgid "October"
+msgstr "Octobre"
+
+#: core/src/view.c
 msgctxt "month, short"
 msgid "Apr"
 msgstr "avr"
@@ -410,8 +474,8 @@ msgstr "SUIVANT"
 
 #: core/src/view.c
 msgctxt "button"
-msgid "REFRESH"
-msgstr "ACTUALISER"
+msgid "CALENDAR"
+msgstr "CALENDRIER"
 
 #: core/src/view.c
 msgctxt "button"
@@ -485,11 +549,6 @@ msgstr "INFOS"
 
 #: core/src/view.c
 msgctxt "button"
-msgid "TURN"
-msgstr "TOURNER"
-
-#: core/src/view.c
-msgctxt "button"
 msgid "NO"
 msgstr "NON"
 
@@ -532,22 +591,8 @@ msgid "Alarms are inactive"
 msgstr "Alarmes inactives"
 
 #: core/src/view.c
-msgid "DST OFF"
-msgstr "Été : non"
-
-#: core/src/view.c
-msgid "DST ON"
-msgstr "Été : oui"
-
-#: core/src/view.c
-msgctxt "dial"
-msgid "DST OFF"
-msgstr "Été : non"
-
-#: core/src/view.c
-msgctxt "dial"
-msgid "DST ON"
-msgstr "Été : oui"
+msgid "DST"
+msgstr "Été"
 
 #: core/src/view.c
 msgid "No alarm set"

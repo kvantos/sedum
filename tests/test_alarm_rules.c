@@ -141,6 +141,40 @@ static void test_unset_clock_rings_nothing(void)
     silent_until(dev.now + 2 * DAY);
 }
 
+#define BIT(day) (1u << ((day) - 1))
+
+// As the calendar of that month shows them.
+static uint32_t marked_days(int year, int month)
+{
+    sed_view v;
+    dev.s.nav.look = SED_LOOK_CALENDAR;
+    dev.s.nav.month = (int16_t)(year * 12 + month - 1);
+    dev_view(&v);
+    return v.alarm_days;
+}
+
+static void test_days_for_the_calendar(void)
+{
+    dev_start(utc_ms(2027, 3, 10, 12, 0, 0)); // a Wednesday, UTC
+    TEST_ASSERT_EQUAL_HEX32(0, marked_days(2027, 3));
+    dev_add_alarm((sed_alarm){.enabled = true, .hour = 7, .repeat = SED_WEEKDAYS, .weekdays = 0x04});
+    TEST_ASSERT_EQUAL_HEX32(BIT(17) | BIT(24) | BIT(31), marked_days(2027, 3)); // today's time has passed
+    TEST_ASSERT_EQUAL_HEX32(0, marked_days(2027, 2));
+    TEST_ASSERT_EQUAL_HEX32(BIT(7) | BIT(14) | BIT(21) | BIT(28), marked_days(2027, 4));
+    dev.s.alarm[0] = (sed_alarm){.enabled = true, .hour = 13, .repeat = SED_ONCE};
+    TEST_ASSERT_EQUAL_HEX32(BIT(10), marked_days(2027, 3));
+    TEST_ASSERT_EQUAL_HEX32(0, marked_days(2027, 4)); // only once
+    dev.s.alarm[0] = (sed_alarm){.enabled = true, .hour = 0, .repeat = SED_DAILY};
+    TEST_ASSERT_EQUAL_HEX32(0x3FFFFFFF, marked_days(2027, 4)); // from the 1st at 00:00 to the 30th
+    dev.s.alarm[0] = (sed_alarm){.enabled = true, .hour = 8, .repeat = SED_MONTHLY, .month_day = 31};
+    TEST_ASSERT_EQUAL_HEX32(BIT(28), marked_days(2030, 2));
+    dev.s.alarm[0] = (sed_alarm){.enabled = true, .hour = 8, .repeat = SED_ON_DATE, .year = 2027, .month = 5, .day = 9};
+    TEST_ASSERT_EQUAL_HEX32(0, marked_days(2027, 4));
+    TEST_ASSERT_EQUAL_HEX32(BIT(9), marked_days(2027, 5));
+    dev.s.alarm[0].enabled = false;
+    TEST_ASSERT_EQUAL_HEX32(0, marked_days(2027, 5));
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -157,5 +191,6 @@ int main(void)
     RUN_TEST(test_new_home_zone);
     RUN_TEST(test_off_alarm_is_silent);
     RUN_TEST(test_unset_clock_rings_nothing);
+    RUN_TEST(test_days_for_the_calendar);
     return UNITY_END();
 }

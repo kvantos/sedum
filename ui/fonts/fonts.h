@@ -14,3 +14,4 @@ extern const lv_font_t sedum_symbols;
 #define SYMBOL_WIFI      "\uE004"
 #define SYMBOL_BLUETOOTH "\uE005"
 #define SYMBOL_ALARM     "\uE006"
+#define SYMBOL_NO_ALARM  "\uE007"

@@ -200,7 +200,13 @@ description: "Task list for the daily clock"
 - [x] T090 [US10] TURN on +: turned picture on every screen with labels beside their buttons, in `ui/src/ui.c`, stored in `DeviceSettings.turned`
 - [x] T091 Label SET as EDIT in lists and SET in an open field, in `core/src/view.c`
 - [x] T092 [US10] Smaller rounded window for weekday and day, and whole degrees and humidity in one line, in `ui/src/dial.c`
-- [ ] T093 [US10] Maintainer tries turning, INFO and the moon's days in the simulator
+- [x] T093 [US10] Maintainer tries turning, INFO and the moon's days in the simulator
+- [x] T094 [US10] Calendar on + with the days of alarms, in `core/src/alarm.c`, `core/src/view.c` and `ui/src/screens.c`
+- [x] T095 [US10] Move turning the picture to the setting Rotation, in `core/src/fields.c`
+- [x] T096 [US10] Date of the second timezone, DST only while it is on, and no label for refreshing, in `core/src/view.c`
+- [x] T097 [US10] On faces with hands, a bell or crossed bell in the dial, and temperature with humidity in a corner, in `ui/src/dial.c`
+- [x] T098 More memory for LVGL, and tests that fail before it runs out, in `ui/lv_conf.h` and `ui/src/ui.c`
+- [ ] T099 [US10] Maintainer tries the calendar in the simulator
 
 ---
 

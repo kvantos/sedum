@@ -68,13 +68,20 @@ static bool timer_is_fresh(const sed_state *s)
 static sed_job view_job(const sed_state *s, sed_button b, bool held)
 {
     const sed_nav *n = &s->nav;
+    bool calendar = n->app == SED_APP_MAIN && n->look == SED_LOOK_CALENDAR;
+    if (calendar && b != SED_BTN_SET) {
+        if (held) return JOB_NONE;
+        if (b == SED_BTN_FUNCT) return JOB_FACE;
+        if (b == SED_BTN_PLUS) return n->month < SED_YEAR_MAX * 12 + 11 ? JOB_NEXT_MONTH : JOB_NONE;
+        return n->month > SED_YEAR_MIN * 12 ? JOB_LAST_MONTH : JOB_NONE;
+    }
     if (b == SED_BTN_FUNCT) return !held ? JOB_NEXT_APP : n->app == SED_APP_MAIN ? JOB_NONE : JOB_HOME;
     switch (n->app) {
     case SED_APP_MAIN:
-        if (b == SED_BTN_SET) return held ? JOB_SETTINGS : JOB_REFRESH;
-        if (held) return JOB_NONE;
-        if (b == SED_BTN_PLUS) return JOB_TURN;
-        return !s->clock_known ? JOB_NONE : n->info ? JOB_INFO_END : JOB_INFO;
+        if (b == SED_BTN_SET) return held ? JOB_SETTINGS : calendar ? JOB_NONE : JOB_REFRESH;
+        if (held || !s->clock_known) return JOB_NONE;
+        if (b == SED_BTN_PLUS) return JOB_CALENDAR;
+        return n->look == SED_LOOK_INFO ? JOB_FACE : JOB_INFO;
     case SED_APP_ALARMS:
         if (b == SED_BTN_SET) return held ? JOB_SETTINGS : n->alarm_row < s->alarm_count ? JOB_EDIT : JOB_ADD;
         if (held || s->alarm_count == 0) return JOB_NONE;
@@ -115,7 +122,11 @@ sed_job sed_job_for(const sed_state *s, sed_button b, bool held)
     return job;
 }
 
-bool sed_job_repeats(sed_job job) { return job == JOB_MORE || job == JOB_LESS || job == JOB_UP || job == JOB_DOWN; }
+bool sed_job_repeats(sed_job job)
+{
+    return job == JOB_MORE || job == JOB_LESS || job == JOB_UP || job == JOB_DOWN || job == JOB_NEXT_MONTH ||
+           job == JOB_LAST_MONTH;
+}
 
 static void step_row(uint8_t *row, int count, int direction)
 {
@@ -134,7 +145,7 @@ static void go_to(sed_state *s, uint8_t app)
     s->nav.app = app;
     s->nav.mode = SED_MODE_VIEW;
     s->nav.message = MSG_NONE;
-    s->nav.info = false;
+    s->nav.look = SED_LOOK_FACE;
 }
 
 static void go_back(sed_state *s)
@@ -174,15 +185,18 @@ static void do_job(sed_state *s, sed_job job, int64_t steady, int speed, sed_eff
         out->measure_climate = out->measure_battery = true;
         sed_need_redraw(out, SED_REDRAW_FULL);
         break;
-    case JOB_TURN:
-        s->device.turned = (uint8_t)((s->device.turned + 1) % 4);
-        sed_save(out, SED_REC_DEVICE);
-        sed_need_redraw(out, SED_REDRAW_FULL);
+    case JOB_INFO: n->look = SED_LOOK_INFO; break;
+    case JOB_FACE: n->look = SED_LOOK_FACE; break;
+    case JOB_CALENDAR: {
+        sed_civil c = sed_civil_from_seconds(sed_home_local(s, sed_utc(s->now)));
+        n->look = SED_LOOK_CALENDAR;
+        n->month = (int16_t)(c.year * 12 + c.month - 1);
         break;
-    case JOB_INFO:
-    case JOB_INFO_END: n->info = job == JOB_INFO; break;
+    }
+    case JOB_NEXT_MONTH: n->month++; break;
+    case JOB_LAST_MONTH: n->month--; break;
     case JOB_SETTINGS:
-        n->info = false;
+        n->look = SED_LOOK_FACE;
         n->form = SED_FORM_SETTINGS;
         n->mode = SED_MODE_LIST;
         n->edit_from = SED_MODE_LIST;
@@ -284,10 +298,16 @@ static void check_held_buttons(sed_state *s, int64_t now, sed_effects *out)
 
 // ---- screen updates ----
 
+bool sed_has_bar(const sed_state *s)
+{
+    const sed_nav *n = &s->nav;
+    return s->ringing >= 0 || n->app != SED_APP_MAIN || n->mode != SED_MODE_VIEW || n->look == SED_LOOK_CALENDAR;
+}
+
 static int64_t update_period_s(const sed_state *s)
 {
     if (!s->clock_known) return 0;
-    if (s->ringing >= 0 || s->nav.app != SED_APP_MAIN || s->nav.mode != SED_MODE_VIEW) return 60;
+    if (sed_has_bar(s)) return 60;
     static const int16_t period[SED_UPDATES] = {60, 300, 0};
     return period[s->device.update_interval];
 }
@@ -316,7 +336,7 @@ static int64_t idle_end(const sed_state *s)
     const sed_nav *n = &s->nav;
     if (s->ringing >= 0) return SED_NEVER;
     if (n->mode == SED_MODE_VIEW) {
-        if (n->app == SED_APP_MAIN && !n->info) return SED_NEVER;
+        if (n->app == SED_APP_MAIN && n->look == SED_LOOK_FACE) return SED_NEVER;
         if (n->app == SED_APP_STOPWATCH && s->stopwatch.state == SED_SW_RUNNING) return SED_NEVER;
     }
     return n->idle_since + IDLE_MS;

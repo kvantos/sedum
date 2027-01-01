@@ -2,6 +2,8 @@
 // white.
 #pragma once
 
+#include <stddef.h>
+
 #include "sedum/view.h"
 
 #define SED_WIDTH         200
@@ -22,5 +24,6 @@ void sed_ui_draw(const sed_view *v, uint8_t *picture);
 #ifdef SEDUM_UI_CHECK
 // For tests: texts of the last drawing that were cut off, overlapped another one or had a missing character.
 int sed_ui_faults(void);
+size_t sed_ui_memory(void); // the most that LVGL has needed
 const char *sed_ui_fault_text(void);
 #endif

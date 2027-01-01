@@ -85,9 +85,38 @@ static void face_busy(void)
 static void face_info(void) { face(SED_FACE_12), dev_press(MINUS); }
 static void face_busy_info(void) { face_busy(), dev_press(MINUS); }
 static void main_info(void) { face(SED_FACE_DIGITAL), dev_press(MINUS); }
-static void main_turned(void) { main_busy(), dev_press_n(PLUS, 2); }
-static void face_turned(void) { face(SED_FACE_24), dev_press(PLUS); }
-static void timers_turned(void) { dev_press_n(PLUS, 3), dev_app(SED_APP_TIMERS); }
+static void main_turned(void) { main_busy(), dev.s.device.turned = 2; }
+static void face_turned(void) { face(SED_FACE_24), dev.s.device.turned = 1; }
+static void timers_turned(void) { dev.s.device.turned = 3, dev_app(SED_APP_TIMERS); }
+static void face_no_alarm(void) { dev.s.clock.face = SED_FACE_ONE_24; }
+
+static void summer(void)
+{
+    dev_start(utc_ms(2027, 6, 30, 22, 30, 0)); // already July at home, still June in the second zone
+    dev_zone("Europe/Berlin", "America/New_York");
+    dev_send((sed_event){.type = SED_EV_CLIMATE, .u.climate = {true, 2780, 61}});
+    dev_send((sed_event){.type = SED_EV_BATTERY, .u.battery = {true, 85}});
+}
+
+static void main_summer(void) { summer(); }
+static void face_summer_info(void) { summer(), face(SED_FACE_12), dev_press(MINUS); }
+
+static void calendar(void)
+{
+    dev_until(utc_ms(2027, 1, 12, 13, 0, 0));
+    alarm(true, 7, 0, SED_WEEKDAYS, 0x04); // Wednesdays
+    alarm(true, 9, 0, SED_MONTHLY, 0);     // the last day
+    alarm(true, 18, 0, SED_DAILY, 0), dev.s.alarm[2].enabled = false;
+    alarm(true, 20, 0, SED_ONCE, 0);
+    dev_press(PLUS);
+}
+
+static void calendar_six_weeks(void)
+{
+    alarm(true, 7, 0, SED_WEEKDAYS, 0x1F);
+    dev.s.clock.week_from_sunday = true;
+    dev_press_n(PLUS, 5); // May 2027 starts on a Saturday
+}
 
 static void face_south(void)
 {
@@ -258,7 +287,7 @@ static void settings(int row, bool open)
 }
 
 static void settings_top(void) { settings(0, false); }
-static void settings_bottom(void) { settings(12, false); }
+static void settings_bottom(void) { settings(13, false); }
 static void settings_long_names(void) { main_long_names(), settings(3, false); }
 static void settings_unset(void) { dev_start_unset(), settings(0, false); }
 static void edit_time(void) { settings(0, true), dev_press(SET); }
@@ -266,6 +295,7 @@ static void edit_time_12h(void) { dev.s.clock.hour12 = true, settings(0, true); 
 static void edit_date(void) { settings(1, true); }
 static void edit_date_numbers(void) { dev.s.clock.date_format = SED_DATE_YMD, settings(1, true); }
 static void edit_face(void) { settings(9, true), dev_press(PLUS); }
+static void edit_rotation(void) { settings(10, true), dev_press(PLUS); }
 static void edit_region(void) { settings(2, true); }
 static void edit_place(void) { settings(2, true), dev_press(SET); }
 static void edit_hours(void) { settings(4, true); }
@@ -273,9 +303,9 @@ static void edit_degrees(void) { settings(5, true); }
 static void edit_date_format(void) { settings(6, true); }
 static void edit_week(void) { settings(7, true); }
 static void edit_language(void) { settings(8, true); }
-static void edit_muted(void) { settings(10, true), dev_hold(MINUS, 2000); }
-static void edit_interval(void) { settings(11, true), dev_press(MINUS); }
-static void power_off(void) { settings(12, true); }
+static void edit_muted(void) { settings(11, true), dev_hold(MINUS, 2000); }
+static void edit_interval(void) { settings(12, true), dev_press(MINUS); }
+static void power_off(void) { settings(13, true); }
 
 static void power_off_with_timer(void)
 {
@@ -331,6 +361,12 @@ const scene scenes[] = {{"main", nothing},
                         S(face_busy_info),
                         S(main_info),
                         S(main_turned),
+                        S(main_summer),
+                        S(face_summer_info),
+                        S(face_no_alarm),
+                        S(calendar),
+                        S(calendar_six_weeks),
+                        S(edit_rotation),
                         S(face_turned),
                         S(timers_turned),
                         S(face_south),
