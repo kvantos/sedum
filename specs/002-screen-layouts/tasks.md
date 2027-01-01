@@ -24,25 +24,25 @@
 
 ## Phase 4: User Story 2 - Mistakes are found (P1)
 
-- [ ] T011 [P] [US2] One file per kind of mistake with its expected message in `tests/data/faces/`, run by `tests/test_tools.py`
-- [ ] T012 [US2] Checks and messages with file, line and possible words in `tools/gen_faces.py`
-- [ ] T013 [US2] Name file and line of the element when a text is cut off or overlaps, in `ui/src/ui.c`
+- [x] T011 [P] [US2] One text per kind of mistake with its line and expected message in `tests/test_tools.py`
+- [x] T012 [US2] Checks and messages with file, line and possible words in `tools/gen_faces.py`
+- [x] T013 [US2] Name file and line of the element when a text is cut off or overlaps, in `ui/src/ui.c`
 
 ## Phase 5: User Story 3 - See a change at once (P2)
 
-- [ ] T014 [US3] Tests for reloading and for keeping the last good look in `tests/test_live.c`
-- [ ] T015 [US3] Watch, generate, compile and load in `sim/live.c`, and redraw from `sim/main.c`
+- [x] T014 [US3] Tests for reloading and for keeping the last good look in `tests/test_live.c`
+- [x] T015 [US3] Watch, generate, compile and load in `sim/live.c`, and redraw from `sim/main.c`
 
 ## Phase 6: User Story 4 - Add a face (P3)
 
-- [ ] T016 [US4] Settings and storage use numbers and names from the files, in `core/src/fields.c` and `core/src/records.c`
-- [ ] T017 [US4] Tests for unknown numbers, order and a stored choice in `tests/test_faces.c`
-- [ ] T018 [US4] `tests/test_languages.c` draws every face that exists, without naming them
+- [x] T016 [US4] Settings and storage use numbers and names from the files, in `core/src/fields.c` and `core/src/records.c`
+- [x] T017 [US4] Tests for unknown numbers, order and a stored choice in `tests/test_faces.c`
+- [x] T018 [US4] `tests/test_languages.c` draws every face that exists, without naming them
 
 ## Phase 7: Documents and checks
 
-- [ ] T019 Every word with an example in `ui/faces/README.md`, and a test that none is missing
-- [ ] T020 `tools/update_po.sh` collects the names of faces
+- [x] T019 Every word with an example in `ui/faces/README.md`, and a test that none is missing
+- [x] T020 `tools/update_po.sh` collects the names of faces
 - [ ] T021 Full test run, build from a fresh clone, and random keys in the simulator
 - [ ] T022 Maintainer changes a face and makes a new one with only `ui/faces/README.md` (SC-005)
 - [ ] T023 On the board: drawing time, pictures and current from `quickstart.md` (SC-006)

@@ -56,7 +56,6 @@ tools/gen_faces.py      checks the files and writes C
 sim/live.c/.h           loads changed files while the simulator runs
 tests/test_faces.c      numbers, unknown faces, order of elements
 tests/test_live.c       reloading, and keeping the last good look
-tests/data/faces/       files with one mistake each, and the expected messages
 ```
 
 `ui/src/dial.c` and the face code in `ui/src/screens.c` disappear.

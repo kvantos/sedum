@@ -181,13 +181,17 @@ class File:
         self.name = str(path.relative_to(folder))
         self.mistakes = mistakes
         self.headers, self.lines = [], {}
-        source = path.read_text(encoding="utf-8")
+        self.data = None
+        try:
+            source = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as e:
+            self.wrong(1, f"cannot be read as UTF-8 text: {e}")
+            return
         try:
             self.data = tomllib.loads(source)
         except tomllib.TOMLDecodeError as e:
             where = re.search(r" \(at (?:line (\d+), column \d+|end of document)\)", str(e))
             line = int(where[1]) if where and where[1] else len(source.splitlines())
-            self.data = None
             self.wrong(line, re.sub(r" \(at .*\)", "", str(e)))
             return
         seen = {}
@@ -274,10 +278,14 @@ class File:
         return True
 
 
+def files(folder):
+    return sorted(p for p in folder.glob("*.toml") if not p.name.startswith("."))  # editors hide files there
+
+
 def load(folder):
     """All faces as (number, name, file, elements), or the mistakes."""
     mistakes, faces, parts = [], [], {}
-    for path in sorted((folder / "parts").glob("*.toml")):
+    for path in files(folder / "parts"):
         f = File(path, folder, mistakes)
         if f.data is None:
             parts[path.stem] = []
@@ -286,7 +294,7 @@ def load(folder):
             if (None, key) in f.lines:
                 f.wrong(f.lines[None, key], f'unknown property "{key}". A part has only elements')
         parts[path.stem] = [(f.name, *e) for e in f.elements(False)]
-    for path in sorted(folder.glob("*.toml")):
+    for path in files(folder):
         f = File(path, folder, mistakes)
         if f.data is None:
             continue
@@ -319,7 +327,7 @@ def load(folder):
             else:
                 for name, k, properties, at in parts[e["part"]]:
                     elements.append((name, k, {**properties, "when": [*properties["when"], *e["when"]]}, at))
-        if not f.headers:
+        if not f.headers and not any(key in ELEMENTS or key == "use" for key in f.data):
             f.wrong(1, "a face needs at least one element")
         faces.append((head.get("number"), head.get("name"), f.name, elements))
     if not mistakes and not any(f[0] == 0 for f in faces):
@@ -402,7 +410,7 @@ def names(faces):
 
 
 def texts(faces):
-    return "".join(f"N_({c_text(name)})\n" for _, name, _, _ in faces)
+    return "".join(f'#line 1 "ui/faces/{file}"\nN_({c_text(name)})\n' for _, name, file, _ in faces)
 
 
 def main():
