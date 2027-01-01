@@ -17,6 +17,7 @@ typedef struct {
     const char *name; // as in the database, for storage
     const char *place;
     uint8_t region;
+    bool south; // of the equator: the moon is seen the other way round
     bool has_dst;
     int32_t standard, summer; // seconds east of UTC
     sed_dst_date start, end;

@@ -20,17 +20,17 @@ static void test_first_setup(void)
     dev_press_n(MINUS, 1); // 14:59
     dev_press(SET);
     TEST_ASSERT_FALSE(dev.s.clock_known); // the date comes next, by itself
-    CHECK_TEXT("2027-01-01", value);
-    dev_press(SET);
+    CHECK_TEXT("Jan 1, 2027", value);
     dev_press_n(PLUS, 2);
     dev_press(SET);
     dev_press_n(MINUS, 1);
-    CHECK_TEXT("2027-03-31", value);
+    dev_press(SET);
+    CHECK_TEXT("Mar 31, 2027", value);
     CHECK_TEXT("Wed", message);
     dev_press(SET);
     TEST_ASSERT_TRUE(dev.s.clock_known);
     TEST_ASSERT_EQUAL_STRING("14:59", dev_row("Time"));
-    TEST_ASSERT_EQUAL_STRING("2027-03-31", dev_row("Date"));
+    TEST_ASSERT_EQUAL_STRING("Mar 31, 2027", dev_row("Date"));
     dev_press(FUNCT);
     CHECK_TEXT("14:59", time);
     dev_time(MINUTE); // the time it took to choose the date is counted
@@ -134,6 +134,7 @@ static void test_every_zone_can_be_chosen(void)
 static void test_last_day_follows_the_month(void)
 {
     open_settings();
+    dev.s.clock.date_format = SED_DATE_YMD;
     dev_open_field("Date"); // 2027-03-03
     dev_press(SET);
     dev_press(SET);
@@ -173,6 +174,38 @@ static void test_settings_are_kept(void)
     TEST_ASSERT_EQUAL_MEMORY(&clock, &dev.s.clock, sizeof clock);
     TEST_ASSERT_EQUAL_MEMORY(&kept, &dev.s.device, sizeof kept);
     TEST_ASSERT_TRUE(dev.s.clock.fahrenheit && dev.s.clock.week_from_sunday);
+}
+
+static void test_date_with_month_name_follows_the_language(void)
+{
+    dev.s.clock.language = SED_LANG_DE;
+    dev.s.nav.mode = SED_MODE_LIST;
+    dev.s.nav.edit_from = SED_MODE_LIST;
+    dev.s.nav.row = 1;
+    dev_press(SET);
+    sed_view v;
+    dev_view(&v);
+    TEST_ASSERT_EQUAL_STRING("3. März 2027", v.value);
+    TEST_ASSERT_EQUAL(0, v.mark_from); // the day comes first
+    TEST_ASSERT_EQUAL(1, v.mark_length);
+    dev_press(SET);
+    dev_press(PLUS);
+    dev_view(&v);
+    TEST_ASSERT_EQUAL_STRING("3. Apr 2027", v.value);
+    TEST_ASSERT_EQUAL(3, v.mark_from);
+    TEST_ASSERT_EQUAL(3, v.mark_length);
+}
+
+static void test_clock_face(void)
+{
+    open_settings();
+    dev_open_field("Clock face");
+    CHECK_TEXT("Digital", value);
+    dev_press_n(PLUS, 4);
+    CHECK_TEXT("One hand, 24 h", value);
+    dev_press(SET);
+    dev_restart(false, HOUR);
+    TEST_ASSERT_EQUAL(SED_FACE_ONE_24, dev.s.clock.face);
 }
 
 static void test_language(void)
@@ -265,10 +298,10 @@ static void test_past_date_is_refused(void)
     dev_open_field("Repeat");
     dev_press_n(PLUS, 3);
     dev_press(SET);
-    CHECK_TEXT("2027-03-04", value); // the first day on which 07:00 is still to come
-    dev_press(SET);
+    CHECK_TEXT("Mar 4, 2027", value); // the first day on which 07:00 is still to come
     dev_press(SET);
     dev_press(MINUS);
+    dev_press(SET);
     dev_press(SET);
     CHECK_TEXT("This moment has passed", message);
     TEST_ASSERT_EQUAL(SED_MODE_EDIT, dev.s.nav.mode);
@@ -343,6 +376,8 @@ int main(void)
     RUN_TEST(test_every_zone_can_be_chosen);
     RUN_TEST(test_last_day_follows_the_month);
     RUN_TEST(test_settings_are_kept);
+    RUN_TEST(test_date_with_month_name_follows_the_language);
+    RUN_TEST(test_clock_face);
     RUN_TEST(test_language);
     RUN_TEST(test_setting_time_keeps_date_and_starts_at_zero_seconds);
     RUN_TEST(test_add_an_alarm);

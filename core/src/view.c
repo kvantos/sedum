@@ -23,18 +23,46 @@ void sed_format_time(const sed_state *s, int hour, int minute, char *buf, size_t
     else sed_append(buf, size, "%02d:%02d %s", (hour + 11) % 12 + 1, minute, hour < 12 ? "AM" : "PM");
 }
 
-void sed_format_date(const sed_state *s, int y, int m, int d, bool with_year, char *buf, size_t size)
+static const char *month_name(const sed_state *s, int month, bool full)
 {
-    switch (s->clock.date_format) {
-    case SED_DATE_YMD:
-        if (with_year) sed_append(buf, size, "%04d-", y);
-        sed_append(buf, size, "%02d-%02d", m, d);
-        return;
-    case SED_DATE_DMY_DOT: sed_append(buf, size, "%02d.%02d", d, m); break;
-    case SED_DATE_DMY_SLASH: sed_append(buf, size, "%02d/%02d", d, m); break;
-    default: sed_append(buf, size, "%02d/%02d", m, d);
+    static const char *const names[2][12] = {
+        {NC_("month, short", "Jan"), NC_("month, short", "Feb"), NC_("month, short", "Mar"), NC_("month, short", "Apr"),
+         NC_("month, short", "May"), NC_("month, short", "Jun"), NC_("month, short", "Jul"), NC_("month, short", "Aug"),
+         NC_("month, short", "Sep"), NC_("month, short", "Oct"), NC_("month, short", "Nov"),
+         NC_("month, short", "Dec")},
+        {NC_("month", "January"), NC_("month", "February"), NC_("month", "March"), NC_("month", "April"),
+         NC_("month", "May"), NC_("month", "June"), NC_("month", "July"), NC_("month", "August"),
+         NC_("month", "September"), NC_("month", "October"), NC_("month", "November"), NC_("month", "December")}};
+    return _(names[full][month - 1]);
+}
+
+void sed_format_date(const sed_state *s, int y, int m, int d, date_style style, char *buf, size_t size,
+                     date_parts *parts)
+{
+    static const char *const patterns[SED_DATE_FORMATS][2] = {{NC_("date", "{m} {d}"), NC_("date", "{m} {d}, {y}")},
+                                                              {"{m}-{d}", "{y}-{m}-{d}"},
+                                                              {"{d}.{m}", "{d}.{m}.{y}"},
+                                                              {"{d}/{m}", "{d}/{m}/{y}"},
+                                                              {"{m}/{d}", "{m}/{d}/{y}"}};
+    bool named = s->clock.date_format == SED_DATE_NAME;
+    const char *p = _(patterns[s->clock.date_format][style != DATE_SHORT]);
+    for (int n = 0; *p; p++) {
+        if (p[0] != '{') {
+            sed_append(buf, size, "%c", *p);
+            continue;
+        }
+        size_t from = strlen(buf);
+        if (p[1] == 'y') sed_append(buf, size, "%04d", y);
+        else if (p[1] == 'm' && named) sed_append(buf, size, "%s", month_name(s, m, style == DATE_LONG));
+        else sed_append(buf, size, named ? "%d" : "%02d", p[1] == 'm' ? m : d);
+        if (parts && n < 3) {
+            parts->order[n] = p[1] == 'y' ? 0 : p[1] == 'm' ? 1 : 2;
+            parts->from[n] = (uint8_t)from;
+            parts->length[n] = (uint8_t)(strlen(buf) - from);
+        }
+        n++;
+        p += 2;
     }
-    if (with_year) sed_append(buf, size, "%c%04d", s->clock.date_format == SED_DATE_DMY_DOT ? '.' : '/', y);
 }
 
 const char *sed_weekday_short(const sed_state *s, int weekday)
@@ -59,13 +87,17 @@ const char *sed_job_label(const sed_state *s, sed_job job)
         [JOB_UP] = NC_("button", "UP"),           [JOB_DOWN] = NC_("button", "DOWN"),
         [JOB_EDIT] = NC_("button", "EDIT"),       [JOB_ADD] = NC_("button", "ADD"),
         [JOB_START] = NC_("button", "START"),     [JOB_PAUSE] = NC_("button", "PAUSE"),
-        [JOB_STOP] = NC_("button", "STOP"),       [JOB_NEXT_TIMER] = NC_("button", "TIMER"),
-        [JOB_RESET] = NC_("button", "RESET"),     [JOB_LAP] = NC_("button", "LAP"),
-        [JOB_OLDER] = NC_("button", "OLDER"),     [JOB_BACK] = NC_("button", "BACK"),
-        [JOB_OK] = NC_("button", "OK"),           [JOB_YES] = NC_("button", "YES"),
-        [JOB_NO] = NC_("button", "NO"),           [JOB_ALERT_STOP] = NC_("button", "STOP"),
-        [JOB_SNOOZE] = NC_("button", "SNOOZE")};
+        [JOB_STOP] = NC_("button", "STOP"),       [JOB_RESET] = NC_("button", "RESET"),
+        [JOB_LAP] = NC_("button", "LAP"),         [JOB_OLDER] = NC_("button", "OLDER"),
+        [JOB_BACK] = NC_("button", "BACK"),       [JOB_OK] = NC_("button", "OK"),
+        [JOB_YES] = NC_("button", "YES"),         [JOB_NO] = NC_("button", "NO"),
+        [JOB_ALERT_STOP] = NC_("button", "STOP"), [JOB_SNOOZE] = NC_("button", "SNOOZE")};
     if (job == JOB_NONE) return "";
+    if (job == JOB_NEXT_TIMER) { // names the timer it leads to
+        static const char *const timers[SED_TIMERS] = {NC_("button", "→TIMER 1"), NC_("button", "→TIMER 2"),
+                                                       NC_("button", "→TIMER 3")};
+        return _(timers[(s->nav.timer + 1) % SED_TIMERS]);
+    }
     if (job == JOB_MORE) return "+";
     if (job == JOB_LESS) return "−";
     return _(labels[job]);
@@ -99,8 +131,8 @@ static void status_view(const sed_state *s, int64_t utc, sed_view *v)
         return;
     }
     sed_civil c = sed_civil_from_seconds(sed_home_local(s, utc));
-    sed_append(v->date, sizeof v->date, "%s ", sed_weekday_short(s, c.weekday));
-    sed_format_date(s, c.year, c.month, c.day, !v->has_bar, v->date, sizeof v->date);
+    sed_append(v->date, sizeof v->date, "%s, ", sed_weekday_short(s, c.weekday));
+    sed_format_date(s, c.year, c.month, c.day, v->has_bar ? DATE_SHORT : DATE_LONG, v->date, sizeof v->date, NULL);
     if (v->has_bar) {
         sed_format_time(s, c.hour, c.minute, v->time, sizeof v->time);
         return;
@@ -112,70 +144,92 @@ static void status_view(const sed_state *s, int64_t utc, sed_view *v)
 
 // ---- Main ----
 
-static void next_alarm_text(const sed_state *s, int64_t utc, char *buf, size_t size)
+// The next alarm or snooze in UTC seconds, or ALARM_NEVER.
+static int64_t next_ring(const sed_state *s, bool *is_snooze)
 {
     int64_t when = sed_alarms_next(s, NULL), snoozed = SED_NEVER;
     for (int i = 0; i < SED_ALERTS; i++)
         if (s->alert[i].state == SED_ALERT_SNOOZED && s->alert[i].until < snoozed) snoozed = s->alert[i].until;
-    bool is_snooze = snoozed != SED_NEVER && (when == ALARM_NEVER || snoozed + s->correction <= when * 1000);
-    if (is_snooze) when = sed_utc(snoozed + s->correction);
-    if (when == ALARM_NEVER) {
-        sed_append(buf, size, "%s", _("No alarm set"));
+    *is_snooze = snoozed != SED_NEVER && (when == ALARM_NEVER || snoozed + s->correction <= when * 1000);
+    return *is_snooze ? sed_utc(snoozed + s->correction) : when;
+}
+
+// The weekday if it is less than a week away, otherwise the date.
+static void day_text(const sed_state *s, int64_t when, int64_t utc, char *buf, size_t size)
+{
+    int64_t local = sed_home_local(s, when);
+    sed_civil c = sed_civil_from_seconds(local);
+    if (sed_floor_div(local, 86400) - sed_floor_div(sed_home_local(s, utc), 86400) < 7)
+        sed_append(buf, size, "%s", sed_weekday_short(s, c.weekday));
+    else sed_format_date(s, c.year, c.month, c.day, DATE_SHORT, buf, size, NULL);
+}
+
+static void climate_text(const sed_state *s, sed_view *v)
+{
+    char unit = s->clock.fahrenheit ? 'F' : 'C';
+    const sed_status *t = &s->status;
+    if (!t->climate_present) {
+        sed_append(v->temperature, sizeof v->temperature, "--°%c", unit);
+        sed_append(v->humidity, sizeof v->humidity, "--%%");
         return;
     }
-    sed_civil c = sed_civil_from_seconds(sed_home_local(s, when));
-    int32_t days =
-        (int32_t)(sed_floor_div(sed_home_local(s, when), 86400) - sed_floor_div(sed_home_local(s, utc), 86400));
-    sed_append(buf, size, "%s ", is_snooze ? _("Snoozed") : _("Alarm"));
-    if (days < 7) sed_append(buf, size, "%s ", sed_weekday_short(s, c.weekday));
-    else {
-        sed_format_date(s, c.year, c.month, c.day, false, buf, size);
-        sed_append(buf, size, " ");
-    }
-    sed_format_time(s, c.hour, c.minute, buf, size);
+    int tenths = s->clock.fahrenheit ? t->temp_centi * 9 / 5 + 3200 : t->temp_centi;
+    tenths = (tenths + (tenths < 0 ? -5 : 5)) / 10;
+    int size = tenths < 0 ? -tenths : tenths;
+    sed_append(v->temperature, sizeof v->temperature, "%s%d.%d°%c", tenths < 0 ? "-" : "", size / 10, size % 10, unit);
+    sed_append(v->humidity, sizeof v->humidity, "%d%%", t->humidity);
 }
 
 static void main_view(const sed_state *s, int64_t utc, sed_view *v)
 {
     v->screen = SED_SCREEN_MAIN;
-    v->clock_unset = !s->clock_known;
+    v->moon = -1;
     v->mark_muted = s->device.volume == 0;
     v->mark_stopwatch = s->stopwatch.state == SED_SW_RUNNING;
     for (int i = 0; i < SED_TIMERS; i++) v->mark_timer |= s->timer[i].state == SED_TIMER_RUNNING;
     for (int i = 0; i < SED_ALERTS; i++) v->mark_missed |= s->alert[i].state == SED_ALERT_MISSED;
-
-    const sed_status *t = &s->status;
-    if (t->climate_present) {
-        int tenths = s->clock.fahrenheit ? t->temp_centi * 9 / 5 + 3200 : t->temp_centi;
-        tenths = (tenths + (tenths < 0 ? -5 : 5)) / 10;
-        sed_append(v->climate, sizeof v->climate, "%s%d.%d°%c  %d%%", tenths < 0 ? "-" : "",
-                   (tenths < 0 ? -tenths : tenths) / 10, (tenths < 0 ? -tenths : tenths) % 10,
-                   s->clock.fahrenheit ? 'F' : 'C', t->humidity);
-    } else {
-        sed_append(v->climate, sizeof v->climate, "--°%c  --%%", s->clock.fahrenheit ? 'F' : 'C');
-    }
+    climate_text(s, v);
     if (!s->clock_known) {
+        v->clock_unset = true;
         sed_append(v->message, sizeof v->message, "%s", _("The clock is not set. Hold SET for 3 seconds."));
         if (s->alarm_count) sed_append(v->alarm, sizeof v->alarm, "%s", _("Alarms are inactive"));
         return;
     }
+    v->face = s->clock.face;
+    v->moon = (int16_t)sed_moon_angle(utc);
+    v->moon_south = sed_zones[s->clock.home_zone].south;
     bool dst;
     sed_zone_offset(s->clock.home_zone, s->clock.home_dst, utc, &dst);
     sed_append(v->home, sizeof v->home, "%s", sed_place(s, s->clock.home_zone));
     sed_append(v->dst, sizeof v->dst, "%s", dst ? _("DST ON") : _("DST OFF"));
+    sed_append(v->dial_dst, sizeof v->dial_dst, "%s", dst ? C_("dial", "DST ON") : C_("dial", "DST OFF"));
 
     int64_t home = sed_home_local(s, utc);
+    sed_civil h = sed_civil_from_seconds(home);
+    v->minutes = (int16_t)(h.hour * 60 + h.minute);
+    sed_append(v->dial_weekday, sizeof v->dial_weekday, "%s", sed_weekday_short(s, h.weekday));
+    sed_format_date(s, h.year, h.month, h.day, DATE_SHORT, v->dial_date, sizeof v->dial_date, NULL);
+
     int64_t there = utc + sed_zone_offset(s->clock.second_zone, s->clock.second_dst, utc, NULL);
     int days = (int)(sed_floor_div(there, 86400) - sed_floor_div(home, 86400));
     sed_civil c = sed_civil_from_seconds(there);
+    v->second_minutes = (int16_t)(c.hour * 60 + c.minute);
     sed_append(v->second_name, sizeof v->second_name, "%s", sed_place(s, s->clock.second_zone));
     sed_format_time(s, c.hour, c.minute, v->second_time, sizeof v->second_time);
     if (days) sed_append(v->second_time, sizeof v->second_time, " %+d", days);
 
-    next_alarm_text(s, utc, v->alarm, sizeof v->alarm);
+    int64_t when = next_ring(s, &v->snoozed);
+    if (when == ALARM_NEVER) {
+        sed_append(v->alarm, sizeof v->alarm, "%s", _("No alarm set"));
+    } else {
+        sed_civil a = sed_civil_from_seconds(sed_home_local(s, when));
+        day_text(s, when, utc, v->alarm_day, sizeof v->alarm_day);
+        sed_format_time(s, a.hour, a.minute, v->alarm_time, sizeof v->alarm_time);
+        sed_append(v->alarm, sizeof v->alarm, "%s %s %s", v->snoozed ? _("Snoozed") : _("Alarm"), v->alarm_day,
+                   v->alarm_time);
+    }
     if (s->device.update_interval != SED_UPDATE_1_MIN) {
         char time[16] = "";
-        sed_civil h = sed_civil_from_seconds(home);
         sed_format_time(s, h.hour, h.minute, time, sizeof time);
         sed_append(v->as_of, sizeof v->as_of, _("as of %s"), time);
     }
@@ -209,7 +263,7 @@ static void repeat_text(const sed_state *s, const sed_alarm *a, char *buf, size_
             else sed_append(buf, size, _("%d days"), n);
         }
     } else if (a->repeat == SED_ON_DATE) {
-        sed_format_date(s, a->year, a->month, a->day, true, buf, size);
+        sed_format_date(s, a->year, a->month, a->day, DATE_YEAR, buf, size, NULL);
     } else if (a->repeat == SED_MONTHLY) {
         sed_append(buf, size, _("monthly, %d"), a->month_day);
     } else {

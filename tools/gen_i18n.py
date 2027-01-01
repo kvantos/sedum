@@ -4,7 +4,7 @@
 Usage: gen_i18n.py PO_FOLDER OUTPUT.c
 Empty and uncertain ("fuzzy") entries are left out, so those texts appear in English.
 """
-import ast, sys
+import ast, re, sys
 from pathlib import Path
 
 LANGUAGES = ["en", "ru", "fr", "es", "de"]  # in the order of sed_language
@@ -58,6 +58,8 @@ def main():
             # A wrong %d or %s would print nonsense or worse.
             if [x for x in english.split("%")[1:]] and [x[:1] for x in english.split("%")[1:]] != [x[:1] for x in text.split("%")[1:]]:
                 sys.exit(f"{language}.po: the % signs of '{english}' and '{text}' differ")
+            if sorted(re.findall(r"{.}", english)) != sorted(re.findall(r"{.}", text)):
+                sys.exit(f"{language}.po: the parts in braces of '{english}' and '{text}' differ")
             if "%" in text and "%" not in english:
                 sys.exit(f"{language}.po: unexpected % in '{text}'")
         out.append(f"static const sed_translation {language}[] = {{")

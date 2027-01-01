@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "draw.h"
+#include "dial.h"
 
 #define MIDDLE (SED_WIDTH / 2)
 #define INNER  (SED_WIDTH - 2 * MARGIN)
@@ -32,13 +32,33 @@ static int put_centered(int y, const char *text)
     return 16;
 }
 
-static void draw_main(const sed_view *v)
+// Small symbols in the lower right corner, from the right. Returns where free space ends.
+static int draw_marks(const sed_view *v, int per_row)
+{
+    const struct {
+        bool on;
+        const char *symbol;
+    } marks[] = {{v->mark_timer, SYMBOL_TIMER},
+                 {v->mark_stopwatch, SYMBOL_STOPWATCH},
+                 {v->mark_muted, SYMBOL_MUTED},
+                 {v->mark_missed, SYMBOL_MISSED}};
+    int n = 0;
+    for (int i = 0; i < 4; i++) {
+        if (!marks[i].on) continue;
+        put(SED_WIDTH - MARGIN - n % per_row * 15, BOTTOM - 13 - n / per_row * 13, RIGHT, &sedum_symbols,
+            marks[i].symbol, false);
+        n++;
+    }
+    return SED_WIDTH - MARGIN - (n < per_row ? n : per_row) * 15;
+}
+
+static void draw_digital(const sed_view *v)
 {
     int pm = v->am_pm[0] ? 10 : 0;
     put(MIDDLE - pm, 15, CENTER, &sedum_digits_56, v->time, false);
     if (pm) put(SED_WIDTH - MARGIN, 41, RIGHT, &sedum_bold_16, v->am_pm, false);
     int y = 72;
-    put(MIDDLE, y, CENTER, &sedum_bold_16, v->date, false);
+    put(MIDDLE, y, CENTER, FITTING(v->date, INNER, &sedum_bold_16, TEXT_FONTS), v->date, false);
     y += 21;
     if (v->clock_unset) {
         y += put_wrapped(y, 60, &sedum_text_14, v->message) + 3;
@@ -46,20 +66,22 @@ static void draw_main(const sed_view *v)
         y += put_pair(y, v->home, v->dst);
         y += put_pair(y, v->second_name, v->second_time);
     }
-    y += put_centered(y, v->climate);
+    char climate[32];
+    snprintf(climate, sizeof climate, "%s  %s", v->temperature, v->humidity);
+    y += put_centered(y, climate);
     y += put_centered(y, v->alarm);
+    int free = draw_marks(v, 4);
+    put(MARGIN, BOTTOM - 14, LEFT, FITTING(v->as_of, free - MARGIN, TEXT_FONTS), v->as_of, false);
+}
 
-    struct {
-        bool on;
-        const char *symbol;
-    } marks[] = {{v->mark_timer, SYMBOL_TIMER},
-                 {v->mark_stopwatch, SYMBOL_STOPWATCH},
-                 {v->mark_muted, SYMBOL_MUTED},
-                 {v->mark_missed, SYMBOL_MISSED}};
-    int x = SED_WIDTH - MARGIN;
-    for (int i = 0; i < 4; i++)
-        if (marks[i].on) put(x, BOTTOM - 13, RIGHT, &sedum_symbols, marks[i].symbol, false), x -= 16;
-    put(MARGIN, BOTTOM - 14, LEFT, FITTING(v->as_of, x - MARGIN, TEXT_FONTS), v->as_of, false);
+static void draw_main(const sed_view *v)
+{
+    if (v->face == SED_FACE_DIGITAL) {
+        draw_digital(v);
+        return;
+    }
+    dial_texts(v);
+    draw_marks(v, 3);
 }
 
 static void put_row(const sed_view *v, int i, int y, int height)

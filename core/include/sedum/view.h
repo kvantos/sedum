@@ -32,7 +32,15 @@ typedef struct {
 
     // Main
     bool clock_unset;
-    char home[64], second_name[48], second_time[24], dst[24], climate[32], alarm[64], as_of[32];
+    uint8_t face; // sed_face
+    char home[64], dst[24], second_name[48], second_time[24], alarm[80], as_of[32];
+    char temperature[16], humidity[8];
+    int16_t moon;    // 0 = new, 90 = first quarter, 180 = full, or -1
+    bool moon_south; // seen from the south, where the light comes from the other side
+    bool snoozed;    // the next alarm is a snoozed one
+    // The same for faces with hands, in short forms
+    int16_t minutes, second_minutes; // since midnight
+    char dial_weekday[16], dial_date[24], dial_dst[24], alarm_day[24], alarm_time[16];
     bool mark_timer, mark_stopwatch, mark_muted, mark_missed;
 
     // Other screens

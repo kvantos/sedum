@@ -85,6 +85,7 @@ size_t sed_record_write(const sed_state *s, sed_record id, uint8_t buf[SED_RECOR
         put(&c, s->clock.week_from_sunday, 1);
         put(&c, s->clock.date_format, 1);
         put(&c, s->clock.language, 1);
+        put(&c, s->clock.face, 1);
         break;
     case SED_REC_DEVICE:
         put(&c, s->device.volume, 1);
@@ -139,6 +140,7 @@ bool sed_record_read(sed_state *s, sed_record id, const uint8_t *buf, size_t siz
         n.clock.week_from_sunday = get_max(&c, 1, 0, 1);
         n.clock.date_format = (uint8_t)get_max(&c, 1, 0, SED_DATE_FORMATS - 1);
         n.clock.language = (uint8_t)get_max(&c, 1, 0, SED_LANGS - 1);
+        if (c.at < c.size) n.clock.face = (uint8_t)get_max(&c, 1, 0, SED_FACES - 1); // absent in the first simulator
         break;
     case SED_REC_DEVICE:
         n.device.volume = (uint8_t)get_max(&c, 1, 0, 10);

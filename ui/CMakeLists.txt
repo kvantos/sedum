@@ -1,5 +1,8 @@
 # A plain library for the PC builds, and a component for ESP-IDF. Includes LVGL, limited by lv_conf.h.
-file(GLOB sources ${CMAKE_CURRENT_LIST_DIR}/src/*.c ${CMAKE_CURRENT_LIST_DIR}/fonts/*.c)
+if(NOT CMAKE_SCRIPT_MODE_FILE) # ESP-IDF first reads this file as a script, where the option is an error
+    set(watch CONFIGURE_DEPENDS)
+endif()
+file(GLOB sources ${watch} ${CMAKE_CURRENT_LIST_DIR}/src/*.c ${CMAKE_CURRENT_LIST_DIR}/fonts/*.c)
 include(${CMAKE_CURRENT_LIST_DIR}/../cmake/deps.cmake)
 sedum_get_lvgl()
 file(GLOB_RECURSE lvgl_sources ${LVGL_DIR}/src/*.c)

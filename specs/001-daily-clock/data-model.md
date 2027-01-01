@@ -14,10 +14,11 @@ All state is one plain structure without pointers, so that it can be copied into
 | `home_zone`, `second_zone` | a place in the built-in table | UTC |
 | `home_dst`, `second_dst` | AUTO, ON, OFF; always AUTO in this feature | AUTO |
 | `hour_format` | 24 or 12 | 24 |
-| `date_format` | YYYY-MM-DD, DD.MM.YYYY, DD/MM/YYYY, MM/DD/YYYY | YYYY-MM-DD |
+| `date_format` | month by name, YYYY-MM-DD, DD.MM.YYYY, DD/MM/YYYY, MM/DD/YYYY | month by name |
 | `temperature_unit` | C or F | C |
 | `week_start` | Monday or Sunday | Monday |
 | `language` | en, ru, fr, es, de | en |
+| `face` | digital, hands 12 h, hands 24 h, one hand 12 h, one hand 24 h | digital |
 
 Zones are stored by name, not position, so that a new table in an update cannot change the user's choice.
 

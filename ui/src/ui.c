@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "draw.h"
+#include "dial.h"
 
 static sed_layout layout;
 static lv_display_t *display;
@@ -143,7 +143,8 @@ const lv_font_t *fitting(const char *text, int width, const lv_font_t *const fon
 
 // ---- shared by all screens ----
 
-static void draw_status(const sed_view *v, int y)
+// Returns where free space ends.
+static int draw_status(const sed_view *v, int y)
 {
     char text[8];
     int x = SED_WIDTH - MARGIN;
@@ -153,15 +154,16 @@ static void draw_status(const sed_view *v, int y)
         x -= width_of(&sedum_text_14, text) + 3;
     }
     if (v->bluetooth) put(x, y + 1, RIGHT, &sedum_symbols, SYMBOL_BLUETOOTH, false), x -= 13;
-    if (v->wifi) put(x, y + 1, RIGHT, &sedum_symbols, SYMBOL_WIFI, false);
+    if (v->wifi) put(x, y + 1, RIGHT, &sedum_symbols, SYMBOL_WIFI, false), x -= 13;
+    return x;
 }
 
 static void draw_bar(const sed_view *v)
 {
     char text[64];
-    snprintf(text, sizeof text, "%s%s%s", v->time, v->date[0] ? " " : "", v->date);
-    put(MARGIN, 1, LEFT, &sedum_text_14, text, false);
-    draw_status(v, 1);
+    snprintf(text, sizeof text, "%s%s%s", v->date, v->date[0] ? ", " : "", v->time);
+    const lv_font_t *font = FITTING(text, draw_status(v, 1) - 2 * MARGIN, &sedum_text_14, &sedum_text_12);
+    put(MARGIN, 1, LEFT, font, text, false);
     put_box(0, 16, SED_WIDTH, 1);
 }
 
@@ -176,6 +178,9 @@ static void draw_labels(const sed_view *v)
             snprintf(text[layout.button[b].right], sizeof text[0], "%s%s%s%s", press, press[0] && hold[0] ? " " : "",
                      hold[0] ? "•" : "", hold);
         }
+        // A face with hands has no other place for the moment it was drawn.
+        if (bottom && !v->has_bar && v->face != SED_FACE_DIGITAL)
+            snprintf(text[text[1][0] == 0], sizeof text[0], "%s", v->as_of);
         const lv_font_t *font = &sedum_text_14;
         if (width_of(font, text[0]) + width_of(font, text[1]) + 10 > SED_WIDTH) font = &sedum_text_12;
         int y = bottom ? SED_HEIGHT - 1 - font->line_height : v->has_bar ? 19 : 1;
@@ -199,4 +204,8 @@ void sed_ui_draw(const sed_view *v, uint8_t *picture)
     lv_obj_invalidate(lv_screen_active());
     lv_refr_now(display);
     memcpy(picture, buffer + 8, SED_PICTURE_BYTES);
+    if (v->screen == SED_SCREEN_MAIN) {
+        if (v->face != SED_FACE_DIGITAL) dial_shapes(v, picture);
+        moon_shape(v, picture);
+    }
 }

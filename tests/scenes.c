@@ -62,6 +62,34 @@ static void main_long_names(void)
     dev_send((sed_event){.type = SED_EV_CLIMATE, .u.climate = {false, 0, 0}});
 }
 
+static void face(sed_face f)
+{
+    alarm(true, 7, 0, SED_DAILY, 0);
+    dev.s.clock.face = (uint8_t)f;
+}
+
+static void face_12(void) { face(SED_FACE_12); }
+static void face_24(void) { face(SED_FACE_24); }
+static void face_one_12(void) { face(SED_FACE_ONE_12); }
+static void face_one_24(void) { face(SED_FACE_ONE_24); }
+
+static void face_busy(void)
+{
+    main_busy();
+    dev.s.clock.hour12 = true;
+    dev.s.clock.face = SED_FACE_12;
+    dev.s.alert[1].state = SED_ALERT_SNOOZED;
+    dev.s.alert[1].until = sed_steady(&dev.s, dev.now) + 9 * MINUTE;
+}
+
+static void face_south(void)
+{
+    dev_start(utc_ms(2027, 1, 12, 8, 50, 0)); // the moon is growing
+    dev_zone("Australia/Sydney", "Europe/Berlin");
+    dev_send((sed_event){.type = SED_EV_CLIMATE, .u.climate = {true, -1240, 100}});
+    dev.s.clock.face = SED_FACE_12;
+}
+
 static void main_unset(void) { dev_start_unset(); }
 
 static void main_unset_with_alarm(void)
@@ -223,12 +251,14 @@ static void settings(int row, bool open)
 }
 
 static void settings_top(void) { settings(0, false); }
-static void settings_bottom(void) { settings(11, false); }
+static void settings_bottom(void) { settings(12, false); }
 static void settings_long_names(void) { main_long_names(), settings(3, false); }
 static void settings_unset(void) { dev_start_unset(), settings(0, false); }
 static void edit_time(void) { settings(0, true), dev_press(SET); }
 static void edit_time_12h(void) { dev.s.clock.hour12 = true, settings(0, true); }
 static void edit_date(void) { settings(1, true); }
+static void edit_date_numbers(void) { dev.s.clock.date_format = SED_DATE_YMD, settings(1, true); }
+static void edit_face(void) { settings(9, true), dev_press(PLUS); }
 static void edit_region(void) { settings(2, true); }
 static void edit_place(void) { settings(2, true), dev_press(SET); }
 static void edit_hours(void) { settings(4, true); }
@@ -236,9 +266,9 @@ static void edit_degrees(void) { settings(5, true); }
 static void edit_date_format(void) { settings(6, true); }
 static void edit_week(void) { settings(7, true); }
 static void edit_language(void) { settings(8, true); }
-static void edit_muted(void) { settings(9, true), dev_hold(MINUS, 2000); }
-static void edit_interval(void) { settings(10, true), dev_press(MINUS); }
-static void power_off(void) { settings(11, true); }
+static void edit_muted(void) { settings(10, true), dev_hold(MINUS, 2000); }
+static void edit_interval(void) { settings(11, true), dev_press(MINUS); }
+static void power_off(void) { settings(12, true); }
 
 static void power_off_with_timer(void)
 {
@@ -285,6 +315,14 @@ const scene scenes[] = {{"main", nothing},
                         S(stopwatch_hours_stopped),
                         S(alert_alarm),
                         S(alert_timer),
+                        S(face_12),
+                        S(face_24),
+                        S(face_one_12),
+                        S(face_one_24),
+                        S(face_busy),
+                        S(face_south),
+                        S(edit_face),
+                        S(edit_date_numbers),
                         S(settings_top),
                         S(settings_bottom),
                         S(settings_long_names),

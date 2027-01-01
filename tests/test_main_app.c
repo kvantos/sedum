@@ -15,12 +15,13 @@ static void test_all_values(void)
     dev_view(&v);
     TEST_ASSERT_FALSE(v.has_bar);
     TEST_ASSERT_EQUAL_STRING("14:35", v.time);
-    TEST_ASSERT_EQUAL_STRING("Fri 2027-01-01", v.date);
+    TEST_ASSERT_EQUAL_STRING("Fri, January 1, 2027", v.date);
     TEST_ASSERT_EQUAL_STRING("Berlin", v.home);
     TEST_ASSERT_EQUAL_STRING("DST OFF", v.dst);
     TEST_ASSERT_EQUAL_STRING("Tokyo", v.second_name);
     TEST_ASSERT_EQUAL_STRING("22:35", v.second_time);
-    TEST_ASSERT_EQUAL_STRING("21.5°C  45%", v.climate);
+    TEST_ASSERT_EQUAL_STRING("21.5°C", v.temperature);
+    TEST_ASSERT_EQUAL_STRING("45%", v.humidity);
     TEST_ASSERT_EQUAL_STRING("No alarm set", v.alarm);
     TEST_ASSERT_EQUAL_STRING("", v.as_of);
     TEST_ASSERT_EQUAL(85, v.battery);
@@ -61,25 +62,35 @@ static void test_twelve_hours(void)
 static void test_temperature(void)
 {
     dev_send((sed_event){.type = SED_EV_CLIMATE, .u.climate = {true, -45, 30}});
-    CHECK_TEXT("-0.5°C  30%", climate);
+    CHECK_TEXT("-0.5°C", temperature);
+    CHECK_TEXT("30%", humidity);
     dev_send((sed_event){.type = SED_EV_CLIMATE, .u.climate = {true, -4, 30}});
-    CHECK_TEXT("0.0°C  30%", climate);
+    CHECK_TEXT("0.0°C", temperature);
+    CHECK_TEXT("30%", humidity);
     dev.s.clock.fahrenheit = true;
     dev_send((sed_event){.type = SED_EV_CLIMATE, .u.climate = {true, 2150, 30}});
-    CHECK_TEXT("70.7°F  30%", climate);
+    CHECK_TEXT("70.7°F", temperature);
+    CHECK_TEXT("30%", humidity);
     dev_send((sed_event){.type = SED_EV_CLIMATE, .u.climate = {false, 0, 0}});
-    CHECK_TEXT("--°F  --%", climate);
+    CHECK_TEXT("--°F", temperature);
+    CHECK_TEXT("--%", humidity);
 }
 
 static void test_date_formats(void)
 {
-    static const char *const texts[] = {"Fri 2027-01-01", "Fri 01.01.2027", "Fri 01/01/2027", "Fri 01/01/2027"};
+    static const char *const texts[] = {"Fri, January 1, 2027", "Fri, 2027-01-01", "Fri, 01.01.2027", "Fri, 01/01/2027",
+                                        "Fri, 01/01/2027"};
     for (int f = 0; f < SED_DATE_FORMATS; f++) {
         dev.s.clock.date_format = (uint8_t)f;
         CHECK_TEXT(texts[f], date);
     }
     dev_time(DAY);
-    CHECK_TEXT("Sat 01/02/2027", date);
+    CHECK_TEXT("Sat, 01/02/2027", date);
+    dev.s.clock.date_format = SED_DATE_NAME;
+    dev.s.clock.language = SED_LANG_RU;
+    CHECK_TEXT("Сб, 2 января 2027", date);
+    dev_app(SED_APP_ALARMS);
+    CHECK_TEXT("Сб, 2 янв", date);
 }
 
 static void test_unset_clock(void)
@@ -126,7 +137,51 @@ static void test_next_alarm(void)
     CHECK_TEXT("Alarm Fri 15:00", alarm);
     dev.s.alarm_count = 0;
     dev_add_alarm((sed_alarm){.enabled = true, .hour = 7, .repeat = SED_MONTHLY, .month_day = 20});
-    CHECK_TEXT("Alarm 01-20 07:00", alarm);
+    CHECK_TEXT("Alarm Jan 20 07:00", alarm);
+}
+
+// Compared with eclipses, which happen only at new moon (sun) and full moon (moon).
+static void test_moon(void)
+{
+    const int64_t new_moons[] = {utc_ms(2024, 4, 8, 18, 21, 0),  utc_ms(2026, 8, 12, 17, 37, 0),
+                                 utc_ms(2027, 2, 6, 15, 56, 0),  utc_ms(2027, 8, 2, 10, 5, 0),
+                                 utc_ms(2028, 1, 26, 15, 12, 0), utc_ms(2028, 7, 22, 3, 2, 0)};
+    const int64_t full_moons[] = {utc_ms(2025, 9, 7, 18, 9, 0), utc_ms(2026, 3, 3, 11, 38, 0),
+                                  utc_ms(2028, 12, 31, 16, 48, 0)};
+    for (size_t i = 0; i < 6; i++) {
+        int a = sed_moon_angle(new_moons[i] / 1000);
+        TEST_ASSERT_INT_WITHIN(9, 0, a > 180 ? a - 360 : a); // 9 degrees are 18 hours
+    }
+    for (size_t i = 0; i < 3; i++) TEST_ASSERT_INT_WITHIN(9, 180, sed_moon_angle(full_moons[i] / 1000));
+    TEST_ASSERT_INT_WITHIN(1, 90, sed_moon_angle(947168374 + 637861));
+    sed_view v;
+    dev_view(&v);
+    TEST_ASSERT_FALSE(v.moon_south);
+    dev_zone("Australia/Sydney", "UTC");
+    dev_view(&v);
+    TEST_ASSERT_TRUE(v.moon_south);
+    dev_start_unset();
+    dev_view(&v);
+    TEST_ASSERT_EQUAL(-1, v.moon);
+}
+
+static void test_face_with_hands(void)
+{
+    dev.s.clock.face = SED_FACE_24;
+    dev_add_alarm((sed_alarm){.enabled = true, .hour = 7, .repeat = SED_DAILY, .month_day = 1});
+    sed_view v;
+    dev_view(&v);
+    TEST_ASSERT_EQUAL(SED_FACE_24, v.face);
+    TEST_ASSERT_EQUAL(14 * 60 + 35, v.minutes);
+    TEST_ASSERT_EQUAL(22 * 60 + 35, v.second_minutes);
+    TEST_ASSERT_EQUAL_STRING("Fri", v.dial_weekday);
+    TEST_ASSERT_EQUAL_STRING("Jan 1", v.dial_date);
+    TEST_ASSERT_EQUAL_STRING("Sat", v.alarm_day);
+    TEST_ASSERT_EQUAL_STRING("07:00", v.alarm_time);
+    dev_start_unset();
+    dev.s.clock.face = SED_FACE_24;
+    dev_view(&v);
+    TEST_ASSERT_EQUAL(SED_FACE_DIGITAL, v.face); // hands cannot show an unknown time
 }
 
 static void test_marks(void)
@@ -155,6 +210,8 @@ int main(void)
     RUN_TEST(test_wakes_at_each_minute);
     RUN_TEST(test_refresh);
     RUN_TEST(test_next_alarm);
+    RUN_TEST(test_moon);
+    RUN_TEST(test_face_with_hands);
     RUN_TEST(test_marks);
     return UNITY_END();
 }

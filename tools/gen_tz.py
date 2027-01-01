@@ -122,7 +122,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--zoneinfo", default="/usr/share/zoneinfo", type=Path)
     base = ap.parse_args().zoneinfo
-    names = [l.split("\t")[2].strip() for l in open(base / "zone.tab") if not l.startswith("#")]
+    table = [l.rstrip("\n").split("\t") for l in open(base / "zone.tab") if not l.startswith("#")]
+    names = [row[2] for row in table]
+    south = {row[2] for row in table if row[1].startswith("-")}
     version = (base / "tzdata.zi").read_text(encoding="utf-8").split("\n")[0].split()[-1]
     with ProcessPoolExecutor() as pool:
         found = list(pool.map(check, [(base, n) for n in names], chunksize=8))
@@ -146,7 +148,7 @@ def main():
     out += ["", "const sed_zone sed_zones[] = {"]
     for i, (name, region, place, std, dst, start, end, extra, _) in enumerate(zones):
         rule = "{%d, %d, %d, %d}, {%d, %d, %d, %d}" % (start + end) if start else "{0}, {0}"
-        out.append(f'    {{"{name}", "{place}", {region}, {"true" if start else "false"}, {std}, {dst}, {rule}, '
+        out.append(f'    {{"{name}", "{place}", {region}, {"true" if name in south else "false"}, {"true" if start else "false"}, {std}, {dst}, {rule}, '
                    + (f"extra_{i}, {len(extra)}" if extra else "NULL, 0") + "},")
     out += ["};", f"const uint16_t sed_zone_count = {len(zones)};", ""]
     out.append("const char *const sed_regions[] = {" + ", ".join(f'N_("{r}")' for r in REGIONS.values()) + "};")

@@ -179,3 +179,17 @@ GPIO 0, 1, 2, 5, 17 and 18 all belong to the group that works during deep sleep 
   the characters that the translations use. Both were compared in rendered screens.
 - **Alternatives**: `.mo` files on the device (needs a file system and a gettext library); text numbers instead of
   English text in the code (harder to read and to translate).
+
+## R18. Faces with hands
+
+- **Decision**: LVGL places the texts, and `ui/src/dial.c` draws ticks, hands and moon into the finished picture. It uses
+  whole numbers only, so the PC and the device give the same picture and the approved pictures stay valid for both.
+- **Hands over text** get a white edge, because there is no grey to separate them.
+- **Alternatives**: LVGL's own slanted lines (made for smooth edges in grey, and need its larger drawing part).
+
+## R19. Moon
+
+- **Decision**: the mean length of a lunar month, counted from a known new moon. It is at most about 14 hours off, which
+  is less than one pixel of the symbol can show. A test compares it with nine eclipses from 2024 to 2028.
+- **North or south**: `tools/gen_tz.py` takes the side of the equator from the timezone database.
+- **Alternatives**: the full calculation (many more terms for no visible difference).

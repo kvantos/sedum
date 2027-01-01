@@ -26,7 +26,6 @@ void sed_save(sed_effects *out, sed_record r) { out->save |= (uint8_t)(1u << r);
 void sed_init(sed_state *s)
 {
     *s = (sed_state){.magic = MAGIC, .ringing = -1};
-    s->clock.date_format = SED_DATE_YMD;
     sed_zone_find("UTC", &s->clock.home_zone);
     s->clock.second_zone = s->clock.home_zone;
     s->device = (sed_device_settings){.volume = 6, .update_interval = SED_UPDATE_1_MIN, .snooze_minutes = 10};

@@ -20,9 +20,9 @@ Later features add Pomodoro and breathing as further apps in the FUNCT order.
 ```text
 All screens except Main              Main
 +--------------------------+ 0      +--------------------------+ 0
-| 14:35 Fri 01-01  WB  85% |        |NEXT                  85% |
+| Fri, Jan 1, 14:35 WB 85% |        |NEXT                  85% |
 +--------------------------+ 18     |          14:35           |
-|NEXT                 START|        |     Fri 2027-01-01       |
+|NEXT                 START|        |   Fri, January 1, 2027   |
 |                          | 36     |   Berlin DST OFF         |
 |        app content       |        |   Tokyo  22:35           |
 |                          |        |   21.5°C    45%          |
@@ -30,6 +30,9 @@ All screens except Main              Main
 |EDIT                   LAP|        |REFRESH        marks      |
 +--------------------------+ 200    +--------------------------+ 200
 ```
+
+The other faces of Main keep the labels and use the middle for a dial. In the corners beside it are the next alarm, the
+moon, daylight saving time, and the marks.
 
 - Labels stand at the edge beside their button, at the place set in the board's `layout.h`. The drawing shows the
   first layout: FUNCT and SET on the left, + and − on the right.

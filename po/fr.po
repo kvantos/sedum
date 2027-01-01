@@ -13,24 +13,20 @@ msgstr ""
 "X-Checked-By: nobody yet\n"
 
 #: core/src/fields.c
-msgid "2nd zone"
-msgstr "2e fuseau"
-
-#: core/src/fields.c
 msgid "Date"
 msgstr "Date"
-
-#: core/src/fields.c
-msgid "Home"
-msgstr "Domicile"
 
 #: core/src/fields.c
 msgid "Time"
 msgstr "Heure"
 
 #: core/src/fields.c
-msgid "Date as"
-msgstr "Format"
+msgid "2nd zone"
+msgstr "2e fuseau"
+
+#: core/src/fields.c
+msgid "Home"
+msgstr "Domicile"
 
 #: core/src/fields.c
 msgid "Degrees"
@@ -41,6 +37,18 @@ msgid "Hours"
 msgstr "Heures"
 
 #: core/src/fields.c
+msgid "Date as"
+msgstr "Format"
+
+#: core/src/fields.c
+msgid "Week from"
+msgstr "Semaine dès"
+
+#: core/src/fields.c
+msgid "Clock face"
+msgstr "Cadran"
+
+#: core/src/fields.c
 msgid "Language"
 msgstr "Langue"
 
@@ -49,20 +57,16 @@ msgid "Volume"
 msgstr "Volume"
 
 #: core/src/fields.c
-msgid "Week from"
-msgstr "Semaine dès"
-
-#: core/src/fields.c
 msgid "Power off"
 msgstr "Éteindre"
 
 #: core/src/fields.c
-msgid "Snooze"
-msgstr "Répéter après"
-
-#: core/src/fields.c
 msgid "Update"
 msgstr "Mise à jour"
+
+#: core/src/fields.c
+msgid "Snooze"
+msgstr "Répéter après"
 
 #: core/src/fields.c core/src/view.c
 msgid "Timer 1"
@@ -85,12 +89,12 @@ msgid "Length"
 msgstr "Durée"
 
 #: core/src/fields.c
-msgid "Days"
-msgstr "Jours"
-
-#: core/src/fields.c
 msgid "Repeat"
 msgstr "Répétition"
+
+#: core/src/fields.c
+msgid "Days"
+msgstr "Jours"
 
 #: core/src/fields.c
 msgid "Day"
@@ -119,6 +123,26 @@ msgstr "Une fois"
 #: core/src/fields.c
 msgid "Weekdays"
 msgstr "Jours choisis"
+
+#: core/src/fields.c
+msgid "Digital"
+msgstr "Chiffres"
+
+#: core/src/fields.c
+msgid "Hands, 12 h"
+msgstr "Aiguilles, 12 h"
+
+#: core/src/fields.c
+msgid "Hands, 24 h"
+msgstr "Aiguilles, 24 h"
+
+#: core/src/fields.c
+msgid "One hand, 12 h"
+msgstr "1 aiguille, 12 h"
+
+#: core/src/fields.c
+msgid "One hand, 24 h"
+msgstr "1 aiguille, 24 h"
 
 #: core/src/fields.c
 msgid "Muted"
@@ -210,6 +234,136 @@ msgid "UTC"
 msgstr "UTC"
 
 #: core/src/view.c
+msgctxt "month, short"
+msgid "Apr"
+msgstr "avr"
+
+#: core/src/view.c
+msgctxt "month, short"
+msgid "Feb"
+msgstr "févr"
+
+#: core/src/view.c
+msgctxt "month, short"
+msgid "Jan"
+msgstr "janv"
+
+#: core/src/view.c
+msgctxt "month, short"
+msgid "Mar"
+msgstr "mars"
+
+#: core/src/view.c
+msgctxt "month, short"
+msgid "Aug"
+msgstr "août"
+
+#: core/src/view.c
+msgctxt "month, short"
+msgid "Jul"
+msgstr "juil"
+
+#: core/src/view.c
+msgctxt "month, short"
+msgid "Jun"
+msgstr "juin"
+
+#: core/src/view.c
+msgctxt "month, short"
+msgid "May"
+msgstr "mai"
+
+#: core/src/view.c
+msgctxt "month, short"
+msgid "Dec"
+msgstr "déc"
+
+#: core/src/view.c
+msgctxt "month, short"
+msgid "Nov"
+msgstr "nov"
+
+#: core/src/view.c
+msgctxt "month, short"
+msgid "Oct"
+msgstr "oct"
+
+#: core/src/view.c
+msgctxt "month, short"
+msgid "Sep"
+msgstr "sept"
+
+#: core/src/view.c
+msgctxt "month"
+msgid "April"
+msgstr "avril"
+
+#: core/src/view.c
+msgctxt "month"
+msgid "February"
+msgstr "février"
+
+#: core/src/view.c
+msgctxt "month"
+msgid "January"
+msgstr "janvier"
+
+#: core/src/view.c
+msgctxt "month"
+msgid "March"
+msgstr "mars"
+
+#: core/src/view.c
+msgctxt "month"
+msgid "August"
+msgstr "août"
+
+#: core/src/view.c
+msgctxt "month"
+msgid "July"
+msgstr "juillet"
+
+#: core/src/view.c
+msgctxt "month"
+msgid "June"
+msgstr "juin"
+
+#: core/src/view.c
+msgctxt "month"
+msgid "May"
+msgstr "mai"
+
+#: core/src/view.c
+msgctxt "month"
+msgid "December"
+msgstr "décembre"
+
+#: core/src/view.c
+msgctxt "month"
+msgid "November"
+msgstr "novembre"
+
+#: core/src/view.c
+msgctxt "month"
+msgid "October"
+msgstr "octobre"
+
+#: core/src/view.c
+msgctxt "month"
+msgid "September"
+msgstr "septembre"
+
+#: core/src/view.c
+msgctxt "date"
+msgid "{m} {d}"
+msgstr "{d} {m}"
+
+#: core/src/view.c
+msgctxt "date"
+msgid "{m} {d}, {y}"
+msgstr "{d} {m} {y}"
+
+#: core/src/view.c
 msgctxt "weekday"
 msgid "Mon"
 msgstr "Lu"
@@ -271,11 +425,6 @@ msgstr "BAS"
 
 #: core/src/view.c
 msgctxt "button"
-msgid "EDIT"
-msgstr "MODIFIER"
-
-#: core/src/view.c
-msgctxt "button"
 msgid "UP"
 msgstr "HAUT"
 
@@ -283,6 +432,11 @@ msgstr "HAUT"
 msgctxt "button"
 msgid "ADD"
 msgstr "AJOUTER"
+
+#: core/src/view.c
+msgctxt "button"
+msgid "EDIT"
+msgstr "MODIFIER"
 
 #: core/src/view.c
 msgctxt "button"
@@ -296,23 +450,8 @@ msgstr "DÉMARRER"
 
 #: core/src/view.c
 msgctxt "button"
-msgid "STOP"
-msgstr "ARRÊTER"
-
-#: core/src/view.c
-msgctxt "button"
-msgid "TIMER"
-msgstr "MINUTEUR"
-
-#: core/src/view.c
-msgctxt "button"
 msgid "LAP"
 msgstr "TOUR"
-
-#: core/src/view.c
-msgctxt "button"
-msgid "OLDER"
-msgstr "PRÉCÉDENTS"
 
 #: core/src/view.c
 msgctxt "button"
@@ -321,8 +460,18 @@ msgstr "ZÉRO"
 
 #: core/src/view.c
 msgctxt "button"
+msgid "STOP"
+msgstr "ARRÊTER"
+
+#: core/src/view.c
+msgctxt "button"
 msgid "BACK"
 msgstr "RETOUR"
+
+#: core/src/view.c
+msgctxt "button"
+msgid "OLDER"
+msgstr "PRÉCÉDENTS"
 
 #: core/src/view.c
 msgctxt "button"
@@ -345,12 +494,19 @@ msgid "SNOOZE"
 msgstr "RÉPÉTER"
 
 #: core/src/view.c
-msgid "No alarm set"
-msgstr "Aucune alarme"
+msgctxt "button"
+msgid "→TIMER 1"
+msgstr "→MIN. 1"
 
 #: core/src/view.c
-msgid "Snoozed"
-msgstr "Répétition"
+msgctxt "button"
+msgid "→TIMER 2"
+msgstr "→MIN. 2"
+
+#: core/src/view.c
+msgctxt "button"
+msgid "→TIMER 3"
+msgstr "→MIN. 3"
 
 #: core/src/view.c
 msgid "The clock is not set. Hold SET for 3 seconds."
@@ -367,6 +523,24 @@ msgstr "Été : non"
 #: core/src/view.c
 msgid "DST ON"
 msgstr "Été : oui"
+
+#: core/src/view.c
+msgctxt "dial"
+msgid "DST OFF"
+msgstr "Été : non"
+
+#: core/src/view.c
+msgctxt "dial"
+msgid "DST ON"
+msgstr "Été : oui"
+
+#: core/src/view.c
+msgid "No alarm set"
+msgstr "Aucune alarme"
+
+#: core/src/view.c
+msgid "Snoozed"
+msgstr "Répétition"
 
 #: core/src/view.c
 #, c-format

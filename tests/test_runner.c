@@ -101,7 +101,7 @@ static void test_minute_reached_while_measuring(void)
 static void change_volume(void)
 {
     press(SET, 3000);
-    for (int i = 0; i < 9; i++) press(MINUS, 50);
+    for (int i = 0; i < 10; i++) press(MINUS, 50);
     press(SET, 50);
     press(PLUS, 50);
     press(SET, 50);

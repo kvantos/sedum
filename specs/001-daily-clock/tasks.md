@@ -186,6 +186,18 @@ description: "Task list for the daily clock"
 
 ---
 
+## Phase 10a: Changes after trying the simulator, and User Story 10 (P3)
+
+- [x] T081 Show months by name by default (FR-047) in `core/src/view.c` and `core/src/fields.c`, and the date before the time in the top bar
+- [x] T082 Name the next timer on the − button, such as `→TIMER 2`, in `core/src/view.c`
+- [x] T083 [US10] Tests for faces, moon and dates in `tests/test_main_app.c`, `tests/test_settings.c` and `tests/test_languages.c`
+- [x] T084 [US10] Add `ClockSettings.face` from data-model.md to Main's settings in `core/src/fields.c` and the stored record
+- [x] T085 [US10] Calculate the phase of the moon in `core/src/calendar.c`, and the side of the equator in `tools/gen_tz.py`
+- [x] T086 [US10] Draw the faces and the moon in `ui/src/dial.c`, with approved pictures
+- [ ] T087 [US10] Maintainer tries the faces in the simulator
+
+---
+
 ## Phase 11: Board basics and measurements
 
 **Purpose**: test the hardware assumptions before relying on them. Needs the board with the two added buttons.

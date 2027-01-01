@@ -55,6 +55,7 @@ typedef enum {
     F_DATE_FORMAT,
     F_WEEK_START,
     F_LANGUAGE,
+    F_FACE,
     F_VOLUME,
     F_INTERVAL,
     F_POWER_OFF,
@@ -71,7 +72,7 @@ typedef enum {
     F_ALARM_MONTH_DAY,
     F_ALARM_DELETE
 } sed_field;
-#define MAX_FIELDS 12
+#define MAX_FIELDS 13
 
 typedef enum { MSG_NONE, MSG_PAST, MSG_NO_DAY, MSG_NO_CLOCK, MSG_LAPS_FULL } sed_message;
 
@@ -113,6 +114,13 @@ void sed_need_redraw(sed_effects *out, sed_redraw kind);
 void sed_save(sed_effects *out, sed_record r);
 void sed_append(char *buf, size_t size, const char *format, ...) __attribute__((format(printf, 3, 4)));
 void sed_format_time(const sed_state *s, int hour, int minute, char *buf, size_t size);
-void sed_format_date(const sed_state *s, int year, int month, int day, bool with_year, char *buf, size_t size);
+typedef enum { DATE_SHORT, DATE_YEAR, DATE_LONG } date_style; // Jan 1 | Jan 1, 2027 | January 1, 2027
+typedef struct {
+    uint8_t order[3];           // 0 year, 1 month, 2 day, as they follow each other in the text
+    uint8_t from[3], length[3]; // bytes, by position
+} date_parts;
+// Adds to buf. parts may be NULL.
+void sed_format_date(const sed_state *s, int year, int month, int day, date_style style, char *buf, size_t size,
+                     date_parts *parts);
 const char *sed_weekday_short(const sed_state *s, int weekday);
 const char *sed_place(const sed_state *s, uint16_t zone);

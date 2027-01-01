@@ -54,11 +54,38 @@ static void test_every_place(void)
     TEST_ASSERT_EQUAL(0, faults);
 }
 
+// Every month with a two-digit day, on every face and in the bar, with the longest time and every symbol.
+static void test_every_month(void)
+{
+    faults = 0;
+    for (int l = 0; l < SED_LANGS; l++) {
+        for (int month = 1; month <= 12; month++) {
+            dev_start(utc_ms(2027, month, 28, 22, 58, 0));
+            dev.s.clock.language = (uint8_t)l;
+            dev.s.clock.hour12 = true;
+            dev.s.device.update_interval = SED_UPDATE_5_MIN;
+            dev_send((sed_event){.type = SED_EV_RADIO, .u.radio = {true, true}});
+            dev_send((sed_event){.type = SED_EV_BATTERY, .u.battery = {true, 100}});
+            dev_send((sed_event){.type = SED_EV_CLIMATE, .u.climate = {true, -1240, 100}});
+            dev_add_alarm(
+                (sed_alarm){.enabled = true, .hour = 22, .minute = 58, .repeat = SED_MONTHLY, .month_day = 27});
+            for (int f = 0; f < SED_FACES; f++) {
+                dev.s.clock.face = (uint8_t)f;
+                draw("a face", l);
+            }
+            dev_press(FUNCT);
+            draw("the bar", l);
+        }
+    }
+    TEST_ASSERT_EQUAL(0, faults);
+}
+
 int main(void)
 {
     UNITY_BEGIN();
     sed_ui_init(&layout);
     RUN_TEST(test_every_scene);
     RUN_TEST(test_every_place);
+    RUN_TEST(test_every_month);
     return UNITY_END();
 }
