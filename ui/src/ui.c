@@ -143,11 +143,17 @@ const lv_font_t *fitting(const char *text, int width, const lv_font_t *const fon
 
 // ---- shared by all screens ----
 
-// Returns where free space ends.
-static int draw_status(const sed_view *v, int y)
+static int status_width(const sed_view *v)
 {
     char text[8];
-    int x = SED_WIDTH - MARGIN;
+    snprintf(text, sizeof text, "%d%%", v->battery);
+    return (v->battery >= 0 ? width_of(&sedum_text_14, text) + 3 : 0) + 13 * (v->bluetooth + v->wifi);
+}
+
+// x is the right edge. Returns where free space ends.
+static int draw_status(const sed_view *v, int x, int y)
+{
+    char text[8];
     if (v->battery >= 0) {
         snprintf(text, sizeof text, "%d%%", v->battery);
         put(x, y, RIGHT, &sedum_text_14, text, v->battery_low);
@@ -162,30 +168,74 @@ static void draw_bar(const sed_view *v)
 {
     char text[64];
     snprintf(text, sizeof text, "%s%s%s", v->date, v->date[0] ? ", " : "", v->time);
-    const lv_font_t *font = FITTING(text, draw_status(v, 1) - 2 * MARGIN, &sedum_text_14, &sedum_text_12);
+    const lv_font_t *font =
+        FITTING(text, draw_status(v, SED_WIDTH - MARGIN, 1) - 2 * MARGIN, &sedum_text_14, &sedum_text_12);
     put(MARGIN, 1, LEFT, font, text, false);
     put_box(0, 16, SED_WIDTH, 1);
 }
 
+// The corner of the turned picture that is nearest to a button. Buttons stay where they are, so labels move.
+static void corner_of(const sed_view *v, int button, int *right, int *bottom)
+{
+    *right = layout.button[button].right, *bottom = layout.button[button].bottom;
+    for (int i = 0; i < v->turned; i++) {
+        int was_right = *right;
+        *right = *bottom;
+        *bottom = !was_right;
+    }
+}
+
 // Each corner has one line: the job of a short press, then a dot and the job of holding.
+// On Main, which has no bar, the battery and the radios stand between two labels, where there is room.
 static void draw_labels(const sed_view *v)
 {
+    char text[2][2][80] = {{"", ""}, {"", ""}};
+    for (int b = 0; b < SED_BTN_COUNT; b++) {
+        int right, bottom;
+        corner_of(v, b, &right, &bottom);
+        const char *press = v->label[b].press, *hold = v->label[b].hold;
+        snprintf(text[bottom][right], sizeof text[0][0], "%s%s%s%s", press, press[0] && hold[0] ? " " : "",
+                 hold[0] ? "•" : "", hold);
+    }
+    bool status = !v->has_bar;
     for (int bottom = 0; bottom < 2; bottom++) {
-        char text[2][80] = {"", ""};
-        for (int b = 0; b < SED_BTN_COUNT; b++) {
-            if (layout.button[b].bottom != bottom) continue;
-            const char *press = v->label[b].press, *hold = v->label[b].hold;
-            snprintf(text[layout.button[b].right], sizeof text[0], "%s%s%s%s", press, press[0] && hold[0] ? " " : "",
-                     hold[0] ? "•" : "", hold);
-        }
-        // A face with hands has no other place for the moment it was drawn.
-        if (bottom && !v->has_bar && v->face != SED_FACE_DIGITAL)
-            snprintf(text[text[1][0] == 0], sizeof text[0], "%s", v->as_of);
+        const char *left = text[bottom][0], *right = text[bottom][1];
         const lv_font_t *font = &sedum_text_14;
-        if (width_of(font, text[0]) + width_of(font, text[1]) + 10 > SED_WIDTH) font = &sedum_text_12;
+        int room = SED_WIDTH - 2 * MARGIN, needed = status ? status_width(v) + 12 : 6;
+        if (width_of(font, left) + width_of(font, right) + needed > room) font = &sedum_text_12;
+        int used = width_of(font, left) + width_of(font, right);
+        bool here = status && (bottom || used + needed <= room);
+        if (!here && status && width_of(&sedum_text_14, left) + width_of(&sedum_text_14, right) + 6 <= room)
+            font = &sedum_text_14; // without the status there is room for the larger letters
         int y = bottom ? SED_HEIGHT - 1 - font->line_height : v->has_bar ? 19 : 1;
-        put(MARGIN, y, LEFT, font, text[0], false);
-        put(SED_WIDTH - MARGIN, y, RIGHT, font, text[1], false);
+        put(MARGIN, y, LEFT, font, left, false);
+        put(SED_WIDTH - MARGIN, y, RIGHT, font, right, false);
+        if (!here) continue;
+        int from = MARGIN + width_of(font, left), to = SED_WIDTH - MARGIN - width_of(font, right);
+        draw_status(v, (from + to + status_width(v)) / 2, bottom ? SED_HEIGHT - 15 : 1);
+        status = false;
+    }
+}
+
+// From LVGL's buffer into the picture, turned clockwise.
+static void copy_turned(const uint8_t *from, uint8_t *to, int turns)
+{
+    if (!turns) {
+        memcpy(to, from, SED_PICTURE_BYTES);
+        return;
+    }
+    memset(to, 0, SED_PICTURE_BYTES);
+    for (int y = 0; y < SED_HEIGHT; y++) {
+        for (int x = 0; x < SED_WIDTH; x++) {
+            if (!(from[y * (SED_WIDTH / 8) + x / 8] & 0x80 >> x % 8)) continue;
+            int px = x, py = y;
+            for (int i = 0; i < turns; i++) {
+                int was = px;
+                px = SED_WIDTH - 1 - py;
+                py = was;
+            }
+            to[py * (SED_WIDTH / 8) + px / 8] |= (uint8_t)(0x80 >> px % 8);
+        }
     }
 }
 
@@ -197,15 +247,15 @@ void sed_ui_draw(const sed_view *v, uint8_t *picture)
 #endif
     lv_obj_clean(lv_screen_active());
     if (v->has_bar) draw_bar(v);
-    else draw_status(v, 1);
     draw_labels(v);
     draw_screen(v);
     if (!picture) return;
     lv_obj_invalidate(lv_screen_active());
     lv_refr_now(display);
-    memcpy(picture, buffer + 8, SED_PICTURE_BYTES);
+    uint8_t *drawn = buffer + 8;
     if (v->screen == SED_SCREEN_MAIN) {
-        if (v->face != SED_FACE_DIGITAL) dial_shapes(v, picture);
-        moon_shape(v, picture);
+        if (v->face != SED_FACE_DIGITAL) dial_shapes(v, drawn);
+        moon_shape(v, drawn);
     }
+    copy_turned(drawn, picture, v->turned);
 }

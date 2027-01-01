@@ -91,6 +91,7 @@ size_t sed_record_write(const sed_state *s, sed_record id, uint8_t buf[SED_RECOR
         put(&c, s->device.volume, 1);
         put(&c, s->device.update_interval, 1);
         put(&c, s->device.snooze_minutes, 1);
+        put(&c, s->device.turned, 1);
         break;
     case SED_REC_ALARMS:
         put(&c, s->alarm_count, 1);
@@ -146,6 +147,7 @@ bool sed_record_read(sed_state *s, sed_record id, const uint8_t *buf, size_t siz
         n.device.volume = (uint8_t)get_max(&c, 1, 0, 10);
         n.device.update_interval = (uint8_t)get_max(&c, 1, 0, SED_UPDATES - 1);
         n.device.snooze_minutes = (uint8_t)get_max(&c, 1, 1, 30);
+        if (c.at < c.size) n.device.turned = (uint8_t)get_max(&c, 1, 0, 3); // absent in the first simulator
         break;
     case SED_REC_ALARMS:
         n.alarm_count = (uint8_t)get_max(&c, 1, 0, SED_MAX_ALARMS);

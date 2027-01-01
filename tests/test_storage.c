@@ -51,8 +51,8 @@ static void fix_checksum(size_t n)
     for (int i = 0; i < 4; i++) buf[n - 4 + (size_t)i] = (uint8_t)(crc >> (8 * i));
 }
 
-// The first simulator had no clock face in this record.
-static void test_record_without_a_clock_face(void)
+// The first simulator stored no clock face and no turned picture.
+static void test_records_of_the_first_simulator(void)
 {
     sed_state s;
     sed_init(&s);
@@ -61,6 +61,12 @@ static void test_record_without_a_clock_face(void)
     TEST_ASSERT_TRUE(sed_record_read(&s, SED_REC_CLOCK, buf, n));
     TEST_ASSERT_EQUAL(dev.s.clock.home_zone, s.clock.home_zone);
     TEST_ASSERT_EQUAL(SED_FACE_DIGITAL, s.clock.face);
+    n = sed_record_write(&dev.s, SED_REC_DEVICE, buf) - 1;
+    fix_checksum(n);
+    TEST_ASSERT_TRUE(sed_record_read(&s, SED_REC_DEVICE, buf, n));
+    TEST_ASSERT_EQUAL(dev.s.device.volume, s.device.volume);
+    TEST_ASSERT_EQUAL(dev.s.device.snooze_minutes, s.device.snooze_minutes);
+    TEST_ASSERT_EQUAL(0, s.device.turned);
 }
 
 static void test_any_damage_is_noticed(void)
@@ -121,7 +127,7 @@ int main(void)
 {
     UNITY_BEGIN();
     RUN_TEST(test_round_trip);
-    RUN_TEST(test_record_without_a_clock_face);
+    RUN_TEST(test_records_of_the_first_simulator);
     RUN_TEST(test_any_damage_is_noticed);
     RUN_TEST(test_unknown_version_and_wrong_values);
     RUN_TEST(test_alarm_on_an_impossible_date);

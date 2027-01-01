@@ -194,7 +194,13 @@ description: "Task list for the daily clock"
 - [x] T084 [US10] Add `ClockSettings.face` from data-model.md to Main's settings in `core/src/fields.c` and the stored record
 - [x] T085 [US10] Calculate the phase of the moon in `core/src/calendar.c`, and the side of the equator in `tools/gen_tz.py`
 - [x] T086 [US10] Draw the faces and the moon in `ui/src/dial.c`, with approved pictures
-- [ ] T087 [US10] Maintainer tries the faces in the simulator
+- [x] T087 [US10] Maintainer tries the faces in the simulator
+- [x] T088 [US10] Show the day of the moon as dots and, after −, as a number, in `core/src/calendar.c` and `ui/src/dial.c`
+- [x] T089 [US10] INFO on −: the face without hands, with both places and times, in `core/src/sedum.c` and `ui/src/dial.c`
+- [x] T090 [US10] TURN on +: turned picture on every screen with labels beside their buttons, in `ui/src/ui.c`, stored in `DeviceSettings.turned`
+- [x] T091 Label SET as EDIT in lists and SET in an open field, in `core/src/view.c`
+- [x] T092 [US10] Smaller rounded window for weekday and day, and whole degrees and humidity in one line, in `ui/src/dial.c`
+- [ ] T093 [US10] Maintainer tries turning, INFO and the moon's days in the simulator
 
 ---
 

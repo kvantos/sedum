@@ -28,6 +28,7 @@ Zones are stored by name, not position, so that a new table in an update cannot 
 |-------|------|-------------|
 | `volume` | 0–10; 0 is muted | 6 |
 | `update_interval` | 1 minute, 5 minutes, MANUAL | 1 minute |
+| `turned` | quarter turns of the picture, clockwise, 0–3 | 0 |
 | `snooze_minutes` | 1–30 | 10 |
 
 ## Zone (built in)

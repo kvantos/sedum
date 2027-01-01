@@ -24,6 +24,7 @@ static bool does_something(const scene *s, sed_button b, int ms)
            memcmp(before.nav.value, dev.s.nav.value, sizeof before.nav.value) != 0 ||
            before.nav.message != dev.s.nav.message || memcmp(before.timer, dev.s.timer, sizeof before.timer) != 0 ||
            memcmp(&before.stopwatch, &dev.s.stopwatch, sizeof before.stopwatch) != 0 ||
+           before.nav.info != dev.s.nav.info || before.device.turned != dev.s.device.turned ||
            memcmp(before.alarm, dev.s.alarm, sizeof before.alarm) != 0 || dev.off ||
            memcmp(&before.clock, &dev.s.clock, sizeof before.clock) != 0;
 }
@@ -52,6 +53,22 @@ static void test_label_exactly_when_there_is_a_job(void)
     TEST_ASSERT_EQUAL(0, wrong);
 }
 
+// In a list SET opens a value to change it, and in the open value SET sets it.
+static void test_words_for_changing_a_value(void)
+{
+    dev_start(utc_ms(2027, 1, 1, 12, 0, 0));
+    dev_hold(SET, 3100);
+    CHECK_TEXT("EDIT", label[SET].press);
+    dev_press(SET);
+    CHECK_TEXT("SET", label[SET].press);
+    dev_press_n(FUNCT, 1);
+    dev_press(MINUS);
+    CHECK_TEXT("EDIT", label[SET].press);
+    dev_press(PLUS);
+    dev_press(PLUS); // the last row: power off is not a value
+    CHECK_TEXT("OK", label[SET].press);
+}
+
 static void test_words_change_with_the_state(void)
 {
     dev_start(utc_ms(2027, 1, 1, 12, 0, 0));
@@ -70,6 +87,7 @@ int main(void)
 {
     UNITY_BEGIN();
     RUN_TEST(test_label_exactly_when_there_is_a_job);
+    RUN_TEST(test_words_for_changing_a_value);
     RUN_TEST(test_words_change_with_the_state);
     return UNITY_END();
 }

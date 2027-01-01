@@ -53,16 +53,16 @@ msgid "Language"
 msgstr "Langue"
 
 #: core/src/fields.c
+msgid "Update"
+msgstr "Mise à jour"
+
+#: core/src/fields.c
 msgid "Volume"
 msgstr "Volume"
 
 #: core/src/fields.c
 msgid "Power off"
 msgstr "Éteindre"
-
-#: core/src/fields.c
-msgid "Update"
-msgstr "Mise à jour"
 
 #: core/src/fields.c
 msgid "Snooze"
@@ -76,6 +76,10 @@ msgstr "Minuteur 1"
 msgid "Timer 2"
 msgstr "Minuteur 2"
 
+#: core/src/fields.c
+msgid "Length"
+msgstr "Durée"
+
 #: core/src/fields.c core/src/view.c
 msgid "Timer 3"
 msgstr "Minuteur 3"
@@ -85,16 +89,12 @@ msgid "Alarm"
 msgstr "Alarme"
 
 #: core/src/fields.c
-msgid "Length"
-msgstr "Durée"
+msgid "Days"
+msgstr "Jours"
 
 #: core/src/fields.c
 msgid "Repeat"
 msgstr "Répétition"
-
-#: core/src/fields.c
-msgid "Days"
-msgstr "Jours"
 
 #: core/src/fields.c
 msgid "Day"
@@ -275,11 +275,6 @@ msgstr "mai"
 
 #: core/src/view.c
 msgctxt "month, short"
-msgid "Dec"
-msgstr "déc"
-
-#: core/src/view.c
-msgctxt "month, short"
 msgid "Nov"
 msgstr "nov"
 
@@ -292,6 +287,11 @@ msgstr "oct"
 msgctxt "month, short"
 msgid "Sep"
 msgstr "sept"
+
+#: core/src/view.c
+msgctxt "month, short"
+msgid "Dec"
+msgstr "déc"
 
 #: core/src/view.c
 msgctxt "month"
@@ -401,7 +401,7 @@ msgstr "Di"
 #: core/src/view.c
 msgctxt "button"
 msgid "HOME"
-msgstr "ACCUEIL"
+msgstr "HEURE"
 
 #: core/src/view.c
 msgctxt "button"
@@ -416,7 +416,7 @@ msgstr "ACTUALISER"
 #: core/src/view.c
 msgctxt "button"
 msgid "SETUP"
-msgstr "RÉGLAGES"
+msgstr "OPTIONS"
 
 #: core/src/view.c
 msgctxt "button"
@@ -450,11 +450,6 @@ msgstr "DÉMARRER"
 
 #: core/src/view.c
 msgctxt "button"
-msgid "LAP"
-msgstr "TOUR"
-
-#: core/src/view.c
-msgctxt "button"
 msgid "RESET"
 msgstr "ZÉRO"
 
@@ -465,8 +460,8 @@ msgstr "ARRÊTER"
 
 #: core/src/view.c
 msgctxt "button"
-msgid "BACK"
-msgstr "RETOUR"
+msgid "LAP"
+msgstr "TOUR"
 
 #: core/src/view.c
 msgctxt "button"
@@ -475,18 +470,33 @@ msgstr "PRÉCÉDENTS"
 
 #: core/src/view.c
 msgctxt "button"
-msgid "OK"
-msgstr "OK"
+msgid "BACK"
+msgstr "RETOUR"
 
 #: core/src/view.c
 msgctxt "button"
-msgid "YES"
-msgstr "OUI"
+msgid "SET"
+msgstr "VALIDER"
+
+#: core/src/view.c
+msgctxt "button"
+msgid "INFO"
+msgstr "INFOS"
+
+#: core/src/view.c
+msgctxt "button"
+msgid "TURN"
+msgstr "TOURNER"
 
 #: core/src/view.c
 msgctxt "button"
 msgid "NO"
 msgstr "NON"
+
+#: core/src/view.c
+msgctxt "button"
+msgid "YES"
+msgstr "OUI"
 
 #: core/src/view.c
 msgctxt "button"
@@ -507,6 +517,11 @@ msgstr "→MIN. 2"
 msgctxt "button"
 msgid "→TIMER 3"
 msgstr "→MIN. 3"
+
+#: core/src/view.c
+msgctxt "button"
+msgid "OK"
+msgstr "OK"
 
 #: core/src/view.c
 msgid "The clock is not set. Hold SET for 3 seconds."

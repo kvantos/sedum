@@ -46,6 +46,7 @@ typedef struct {
     uint8_t volume; // 0 (muted) to 10
     uint8_t update_interval;
     uint8_t snooze_minutes; // 1 to 30
+    uint8_t turned;         // quarter turns of the picture, clockwise
 } sed_device_settings;
 
 typedef enum { SED_ONCE, SED_DAILY, SED_WEEKDAYS, SED_ON_DATE, SED_MONTHLY, SED_REPEATS } sed_repeat;
@@ -123,6 +124,7 @@ typedef struct {
     sed_alarm draft;
     uint8_t timer;      // selected timer
     int64_t idle_since; // steady ms
+    bool info;          // Main shows what the hands cover, and the day of the moon
 } sed_nav;
 
 typedef struct {

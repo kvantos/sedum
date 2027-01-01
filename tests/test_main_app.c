@@ -165,6 +165,32 @@ static void test_moon(void)
     TEST_ASSERT_EQUAL(-1, v.moon);
 }
 
+static void test_moon_day(void)
+{
+    const int64_t new_moon = 947168374;
+    TEST_ASSERT_EQUAL(1, sed_moon_day(new_moon));
+    TEST_ASSERT_EQUAL(1, sed_moon_day(new_moon + 86399));
+    TEST_ASSERT_EQUAL(2, sed_moon_day(new_moon + 86400));
+    TEST_ASSERT_EQUAL(30, sed_moon_day(new_moon + 29 * 86400));
+    TEST_ASSERT_EQUAL(1, sed_moon_day(new_moon + 30 * 86400)); // a month has 29.5 days
+    TEST_ASSERT_EQUAL(30, sed_moon_day(new_moon - 1));
+}
+
+// The whole degrees of what the digital face shows: 21.99 is 22.0 there.
+static void test_cold_on_a_face_with_hands(void)
+{
+    static const struct {
+        int centi;
+        const char *text;
+    } t[] = {{-1240, "-12C/45%"}, {-40, "0C/45%"}, {2194, "21C/45%"}, {2199, "22C/45%"}};
+    for (size_t i = 0; i < 4; i++) {
+        dev_send((sed_event){.type = SED_EV_CLIMATE, .u.climate = {true, (int16_t)t[i].centi, 45}});
+        CHECK_TEXT(t[i].text, dial_climate);
+    }
+    dev_send((sed_event){.type = SED_EV_CLIMATE, .u.climate = {false, 0, 0}});
+    CHECK_TEXT("--C/--%", dial_climate);
+}
+
 static void test_face_with_hands(void)
 {
     dev.s.clock.face = SED_FACE_24;
@@ -175,7 +201,9 @@ static void test_face_with_hands(void)
     TEST_ASSERT_EQUAL(14 * 60 + 35, v.minutes);
     TEST_ASSERT_EQUAL(22 * 60 + 35, v.second_minutes);
     TEST_ASSERT_EQUAL_STRING("Fri", v.dial_weekday);
-    TEST_ASSERT_EQUAL_STRING("Jan 1", v.dial_date);
+    TEST_ASSERT_EQUAL_STRING("January 1", v.dial_date);
+    TEST_ASSERT_EQUAL_STRING("1", v.dial_day);
+    TEST_ASSERT_EQUAL_STRING("21C/45%", v.dial_climate); // only what stands before the dot
     TEST_ASSERT_EQUAL_STRING("Sat", v.alarm_day);
     TEST_ASSERT_EQUAL_STRING("07:00", v.alarm_time);
     dev_start_unset();
@@ -211,6 +239,8 @@ int main(void)
     RUN_TEST(test_refresh);
     RUN_TEST(test_next_alarm);
     RUN_TEST(test_moon);
+    RUN_TEST(test_moon_day);
+    RUN_TEST(test_cold_on_a_face_with_hands);
     RUN_TEST(test_face_with_hands);
     RUN_TEST(test_marks);
     return UNITY_END();

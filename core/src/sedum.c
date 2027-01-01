@@ -72,7 +72,9 @@ static sed_job view_job(const sed_state *s, sed_button b, bool held)
     switch (n->app) {
     case SED_APP_MAIN:
         if (b == SED_BTN_SET) return held ? JOB_SETTINGS : JOB_REFRESH;
-        return JOB_NONE;
+        if (held) return JOB_NONE;
+        if (b == SED_BTN_PLUS) return JOB_TURN;
+        return !s->clock_known ? JOB_NONE : n->info ? JOB_INFO_END : JOB_INFO;
     case SED_APP_ALARMS:
         if (b == SED_BTN_SET) return held ? JOB_SETTINGS : n->alarm_row < s->alarm_count ? JOB_EDIT : JOB_ADD;
         if (held || s->alarm_count == 0) return JOB_NONE;
@@ -100,7 +102,7 @@ sed_job sed_job_for(const sed_state *s, sed_button b, bool held)
     if (s->nav.mode == SED_MODE_VIEW) return view_job(s, b, held);
     if (held) return JOB_NONE;
     static const uint8_t jobs[][SED_BTN_COUNT] = {
-        [SED_MODE_LIST] = {JOB_BACK, JOB_UP, JOB_DOWN, JOB_OK},
+        [SED_MODE_LIST] = {JOB_BACK, JOB_UP, JOB_DOWN, JOB_OPEN},
         [SED_MODE_EDIT] = {JOB_BACK, JOB_MORE, JOB_LESS, JOB_OK},
         [SED_MODE_CONFIRM] = {JOB_NO, JOB_NONE, JOB_NONE, JOB_YES},
     };
@@ -132,6 +134,7 @@ static void go_to(sed_state *s, uint8_t app)
     s->nav.app = app;
     s->nav.mode = SED_MODE_VIEW;
     s->nav.message = MSG_NONE;
+    s->nav.info = false;
 }
 
 static void go_back(sed_state *s)
@@ -153,7 +156,7 @@ static void edit_alarm(sed_state *s, bool add)
     n->mode = SED_MODE_LIST;
     n->edit_from = SED_MODE_LIST;
     if (!add) return;
-    n->edit_from = SED_MODE_VIEW; // BACK before the first OK adds nothing
+    n->edit_from = SED_MODE_VIEW; // BACK before the first SET adds nothing
     sed_field_open(s, F_ALARM_TIME);
 }
 
@@ -171,7 +174,15 @@ static void do_job(sed_state *s, sed_job job, int64_t steady, int speed, sed_eff
         out->measure_climate = out->measure_battery = true;
         sed_need_redraw(out, SED_REDRAW_FULL);
         break;
+    case JOB_TURN:
+        s->device.turned = (uint8_t)((s->device.turned + 1) % 4);
+        sed_save(out, SED_REC_DEVICE);
+        sed_need_redraw(out, SED_REDRAW_FULL);
+        break;
+    case JOB_INFO:
+    case JOB_INFO_END: n->info = job == JOB_INFO; break;
     case JOB_SETTINGS:
+        n->info = false;
         n->form = SED_FORM_SETTINGS;
         n->mode = SED_MODE_LIST;
         n->edit_from = SED_MODE_LIST;
@@ -193,19 +204,21 @@ static void do_job(sed_state *s, sed_job job, int64_t steady, int speed, sed_eff
     case JOB_BACK:
     case JOB_NO: go_back(s); break;
     case JOB_YES: sed_field_confirmed(s, out); break;
-    case JOB_OK:
-        if (n->mode == SED_MODE_EDIT) {
-            bool adding = n->form == SED_FORM_ALARM && n->app == SED_APP_ALARMS && n->alarm == s->alarm_count;
-            sed_field_ok(s, out);
-            if (adding && n->alarm < s->alarm_count) { // the new alarm exists now: show the rest of it
-                n->mode = n->edit_from = SED_MODE_LIST;
-                n->row = 2;
-            }
-        } else if (n->row < sed_form_fields(s, fields)) {
+    case JOB_OPEN:
+        if (n->row < sed_form_fields(s, fields)) {
             bool first_setup = fields[n->row] == F_DATE && !s->clock_known; // the time is asked first
             sed_field_open(s, first_setup ? F_TIME : fields[n->row]);
         }
         break;
+    case JOB_OK: {
+        bool adding = n->form == SED_FORM_ALARM && n->app == SED_APP_ALARMS && n->alarm == s->alarm_count;
+        sed_field_ok(s, out);
+        if (adding && n->alarm < s->alarm_count) { // the new alarm exists now: show the rest of it
+            n->mode = n->edit_from = SED_MODE_LIST;
+            n->row = 2;
+        }
+        break;
+    }
     case JOB_ALERT_STOP: sed_alert_stop(s, out); break;
     case JOB_SNOOZE: sed_alert_snooze(s, false, out); break;
     default:
@@ -303,7 +316,7 @@ static int64_t idle_end(const sed_state *s)
     const sed_nav *n = &s->nav;
     if (s->ringing >= 0) return SED_NEVER;
     if (n->mode == SED_MODE_VIEW) {
-        if (n->app == SED_APP_MAIN) return SED_NEVER;
+        if (n->app == SED_APP_MAIN && !n->info) return SED_NEVER;
         if (n->app == SED_APP_STOPWATCH && s->stopwatch.state == SED_SW_RUNNING) return SED_NEVER;
     }
     return n->idle_since + IDLE_MS;

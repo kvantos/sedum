@@ -45,7 +45,7 @@ void sed_format_date(const sed_state *s, int y, int m, int d, date_style style, 
                                                               {"{d}/{m}", "{d}/{m}/{y}"},
                                                               {"{m}/{d}", "{m}/{d}/{y}"}};
     bool named = s->clock.date_format == SED_DATE_NAME;
-    const char *p = _(patterns[s->clock.date_format][style != DATE_SHORT]);
+    const char *p = _(patterns[s->clock.date_format][style == DATE_YEAR || style == DATE_LONG]);
     for (int n = 0; *p; p++) {
         if (p[0] != '{') {
             sed_append(buf, size, "%c", *p);
@@ -53,7 +53,8 @@ void sed_format_date(const sed_state *s, int y, int m, int d, date_style style, 
         }
         size_t from = strlen(buf);
         if (p[1] == 'y') sed_append(buf, size, "%04d", y);
-        else if (p[1] == 'm' && named) sed_append(buf, size, "%s", month_name(s, m, style == DATE_LONG));
+        else if (p[1] == 'm' && named)
+            sed_append(buf, size, "%s", month_name(s, m, style == DATE_LONG || style == DATE_DAY));
         else sed_append(buf, size, named ? "%d" : "%02d", p[1] == 'm' ? m : d);
         if (parts && n < 3) {
             parts->order[n] = p[1] == 'y' ? 0 : p[1] == 'm' ? 1 : 2;
@@ -89,7 +90,9 @@ const char *sed_job_label(const sed_state *s, sed_job job)
         [JOB_START] = NC_("button", "START"),     [JOB_PAUSE] = NC_("button", "PAUSE"),
         [JOB_STOP] = NC_("button", "STOP"),       [JOB_RESET] = NC_("button", "RESET"),
         [JOB_LAP] = NC_("button", "LAP"),         [JOB_OLDER] = NC_("button", "OLDER"),
-        [JOB_BACK] = NC_("button", "BACK"),       [JOB_OK] = NC_("button", "OK"),
+        [JOB_BACK] = NC_("button", "BACK"),       [JOB_OK] = NC_("button", "SET"),
+        [JOB_TURN] = NC_("button", "TURN"),       [JOB_INFO] = NC_("button", "INFO"),
+        [JOB_INFO_END] = NC_("button", "BACK"),   [JOB_OPEN] = NC_("button", "EDIT"),
         [JOB_YES] = NC_("button", "YES"),         [JOB_NO] = NC_("button", "NO"),
         [JOB_ALERT_STOP] = NC_("button", "STOP"), [JOB_SNOOZE] = NC_("button", "SNOOZE")};
     if (job == JOB_NONE) return "";
@@ -97,6 +100,11 @@ const char *sed_job_label(const sed_state *s, sed_job job)
         static const char *const timers[SED_TIMERS] = {NC_("button", "→TIMER 1"), NC_("button", "→TIMER 2"),
                                                        NC_("button", "→TIMER 3")};
         return _(timers[(s->nav.timer + 1) % SED_TIMERS]);
+    }
+    if (job == JOB_OPEN) { // two rows are not values but something to do
+        uint8_t fields[MAX_FIELDS];
+        int count = sed_form_fields(s, fields), f = s->nav.row < count ? fields[s->nav.row] : F_TIME;
+        if (f == F_POWER_OFF || f == F_ALARM_DELETE) return C_("button", "OK");
     }
     if (job == JOB_MORE) return "+";
     if (job == JOB_LESS) return "−";
@@ -171,6 +179,7 @@ static void climate_text(const sed_state *s, sed_view *v)
     if (!t->climate_present) {
         sed_append(v->temperature, sizeof v->temperature, "--°%c", unit);
         sed_append(v->humidity, sizeof v->humidity, "--%%");
+        sed_append(v->dial_climate, sizeof v->dial_climate, "--%c/--%%", unit);
         return;
     }
     int tenths = s->clock.fahrenheit ? t->temp_centi * 9 / 5 + 3200 : t->temp_centi;
@@ -178,6 +187,7 @@ static void climate_text(const sed_state *s, sed_view *v)
     int size = tenths < 0 ? -tenths : tenths;
     sed_append(v->temperature, sizeof v->temperature, "%s%d.%d°%c", tenths < 0 ? "-" : "", size / 10, size % 10, unit);
     sed_append(v->humidity, sizeof v->humidity, "%d%%", t->humidity);
+    sed_append(v->dial_climate, sizeof v->dial_climate, "%d%c/%d%%", tenths / 10, unit, t->humidity);
 }
 
 static void main_view(const sed_state *s, int64_t utc, sed_view *v)
@@ -196,7 +206,9 @@ static void main_view(const sed_state *s, int64_t utc, sed_view *v)
         return;
     }
     v->face = s->clock.face;
+    v->info = s->nav.info;
     v->moon = (int16_t)sed_moon_angle(utc);
+    v->moon_day = (uint8_t)sed_moon_day(utc);
     v->moon_south = sed_zones[s->clock.home_zone].south;
     bool dst;
     sed_zone_offset(s->clock.home_zone, s->clock.home_dst, utc, &dst);
@@ -208,7 +220,8 @@ static void main_view(const sed_state *s, int64_t utc, sed_view *v)
     sed_civil h = sed_civil_from_seconds(home);
     v->minutes = (int16_t)(h.hour * 60 + h.minute);
     sed_append(v->dial_weekday, sizeof v->dial_weekday, "%s", sed_weekday_short(s, h.weekday));
-    sed_format_date(s, h.year, h.month, h.day, DATE_SHORT, v->dial_date, sizeof v->dial_date, NULL);
+    sed_append(v->dial_day, sizeof v->dial_day, "%d", h.day);
+    sed_format_date(s, h.year, h.month, h.day, DATE_DAY, v->dial_date, sizeof v->dial_date, NULL);
 
     int64_t there = utc + sed_zone_offset(s->clock.second_zone, s->clock.second_dst, utc, NULL);
     int days = (int)(sed_floor_div(there, 86400) - sed_floor_div(home, 86400));
@@ -374,6 +387,7 @@ void sed_view_build(const sed_state *s, int64_t chip_ms, sed_view *v)
     *v = (sed_view){.selected = -1, .has_bar = true};
     bool alert = s->ringing >= 0;
     v->has_bar = alert || s->nav.mode != SED_MODE_VIEW || s->nav.app != SED_APP_MAIN;
+    v->turned = s->device.turned;
     status_view(s, utc, v);
     for (int b = 0; b < SED_BTN_COUNT; b++) {
         sed_append(v->label[b].press, sizeof v->label[b].press, "%s",

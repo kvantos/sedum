@@ -22,5 +22,7 @@ sed_civil sed_civil_from_seconds(int64_t seconds);
 int64_t sed_seconds_from_civil(const sed_civil *c);
 // Age of the moon as an angle: 0 = new, 90 = first quarter, 180 = full. Right to about half a day.
 int sed_moon_angle(int64_t utc);
+// 1 on the first day after new moon, up to 30.
+int sed_moon_day(int64_t utc);
 
 int64_t sed_floor_div(int64_t a, int64_t b);

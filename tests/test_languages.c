@@ -26,7 +26,10 @@ static void test_every_scene(void)
     for (int l = 0; l < SED_LANGS; l++) {
         for (int i = 0; i < scene_count; i++) {
             scene_start(&scenes[i], (sed_language)l);
-            draw(scenes[i].name, l);
+            for (int t = 0; t < 4; t++) { // other labels share a row in each
+                dev.s.device.turned = (uint8_t)t;
+                draw(scenes[i].name, l);
+            }
         }
     }
     TEST_ASSERT_EQUAL(0, faults);
@@ -42,6 +45,10 @@ static void test_every_place(void)
             dev.s.clock.hour12 = true;
             dev.s.clock.home_zone = dev.s.clock.second_zone = z;
             draw(sed_zones[z].name, l);
+            dev.s.clock.face = SED_FACE_12;
+            dev.s.nav.info = true;
+            draw(sed_zones[z].name, l);
+            dev.s.nav.info = false;
             dev.s.nav.mode = SED_MODE_LIST;
             draw(sed_zones[z].name, l);
             dev.s.nav.row = 3;
@@ -71,7 +78,11 @@ static void test_every_month(void)
                 (sed_alarm){.enabled = true, .hour = 22, .minute = 58, .repeat = SED_MONTHLY, .month_day = 27});
             for (int f = 0; f < SED_FACES; f++) {
                 dev.s.clock.face = (uint8_t)f;
-                draw("a face", l);
+                for (int t = 0; t < 8; t++) {
+                    dev.s.device.turned = (uint8_t)(t % 4);
+                    dev.s.nav.info = t >= 4;
+                    draw("a face", l);
+                }
             }
             dev_press(FUNCT);
             draw("the bar", l);

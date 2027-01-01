@@ -17,7 +17,8 @@ typedef enum {
 
 typedef struct {
     sed_screen screen;
-    bool has_bar; // every screen except Main
+    bool has_bar;   // every screen except Main
+    uint8_t turned; // quarter turns of the picture, clockwise
 
     // In the bar, or on Main
     char time[16];
@@ -35,12 +36,14 @@ typedef struct {
     uint8_t face; // sed_face
     char home[64], dst[24], second_name[48], second_time[24], alarm[80], as_of[32];
     char temperature[16], humidity[8];
-    int16_t moon;    // 0 = new, 90 = first quarter, 180 = full, or -1
-    bool moon_south; // seen from the south, where the light comes from the other side
-    bool snoozed;    // the next alarm is a snoozed one
+    int16_t moon;     // 0 = new, 90 = first quarter, 180 = full, or -1
+    bool moon_south;  // seen from the south, where the light comes from the other side
+    uint8_t moon_day; // 1 to 30
+    bool info;        // without hands: show what they cover, and the day of the moon
+    bool snoozed;     // the next alarm is a snoozed one
     // The same for faces with hands, in short forms
     int16_t minutes, second_minutes; // since midnight
-    char dial_weekday[16], dial_date[24], dial_dst[24], alarm_day[24], alarm_time[16];
+    char dial_weekday[16], dial_day[4], dial_date[32], dial_climate[16], dial_dst[24], alarm_day[24], alarm_time[16];
     bool mark_timer, mark_stopwatch, mark_muted, mark_missed;
 
     // Other screens

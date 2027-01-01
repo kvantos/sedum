@@ -82,6 +82,13 @@ static void face_busy(void)
     dev.s.alert[1].until = sed_steady(&dev.s, dev.now) + 9 * MINUTE;
 }
 
+static void face_info(void) { face(SED_FACE_12), dev_press(MINUS); }
+static void face_busy_info(void) { face_busy(), dev_press(MINUS); }
+static void main_info(void) { face(SED_FACE_DIGITAL), dev_press(MINUS); }
+static void main_turned(void) { main_busy(), dev_press_n(PLUS, 2); }
+static void face_turned(void) { face(SED_FACE_24), dev_press(PLUS); }
+static void timers_turned(void) { dev_press_n(PLUS, 3), dev_app(SED_APP_TIMERS); }
+
 static void face_south(void)
 {
     dev_start(utc_ms(2027, 1, 12, 8, 50, 0)); // the moon is growing
@@ -320,6 +327,12 @@ const scene scenes[] = {{"main", nothing},
                         S(face_one_12),
                         S(face_one_24),
                         S(face_busy),
+                        S(face_info),
+                        S(face_busy_info),
+                        S(main_info),
+                        S(main_turned),
+                        S(face_turned),
+                        S(timers_turned),
                         S(face_south),
                         S(edit_face),
                         S(edit_date_numbers),

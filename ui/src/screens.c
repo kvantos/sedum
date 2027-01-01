@@ -54,9 +54,9 @@ static int draw_marks(const sed_view *v, int per_row)
 
 static void draw_digital(const sed_view *v)
 {
-    int pm = v->am_pm[0] ? 10 : 0;
-    put(MIDDLE - pm, 15, CENTER, &sedum_digits_56, v->time, false);
-    if (pm) put(SED_WIDTH - MARGIN, 41, RIGHT, &sedum_bold_16, v->am_pm, false);
+    put(v->moon < 0 ? MIDDLE : 80, 15, CENTER, &sedum_digits_56, v->time, false);
+    put(MOON_X, 53, CENTER, &sedum_bold_16, v->am_pm, false);
+    moon_text(v);
     int y = 72;
     put(MIDDLE, y, CENTER, FITTING(v->date, INNER, &sedum_bold_16, TEXT_FONTS), v->date, false);
     y += 21;
@@ -81,6 +81,7 @@ static void draw_main(const sed_view *v)
         return;
     }
     dial_texts(v);
+    moon_text(v);
     draw_marks(v, 3);
 }
 

@@ -62,11 +62,14 @@ int64_t sed_seconds_from_civil(const sed_civil *c)
     return (int64_t)sed_days_from_date(c->year, c->month, c->day) * 86400 + c->hour * 3600 + c->minute * 60 + c->second;
 }
 
-int sed_moon_angle(int64_t utc)
+#define MOON_MONTH_MS 2551442877 // mean time from new moon to new moon
+
+static int64_t moon_age(int64_t utc)
 {
-    const int64_t month_ms = 2551442877; // mean time from new moon to new moon
-    const int64_t new_moon = 947168374;  // a mean new moon, 2000-01-06
+    const int64_t new_moon = 947168374; // a mean new moon, 2000-01-06
     int64_t ms = (utc - new_moon) * 1000;
-    ms -= sed_floor_div(ms, month_ms) * month_ms;
-    return (int)(ms * 360 / month_ms);
+    return ms - sed_floor_div(ms, MOON_MONTH_MS) * MOON_MONTH_MS;
 }
+
+int sed_moon_angle(int64_t utc) { return (int)(moon_age(utc) * 360 / MOON_MONTH_MS); }
+int sed_moon_day(int64_t utc) { return (int)(moon_age(utc) / 86400000) + 1; }

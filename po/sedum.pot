@@ -57,15 +57,15 @@ msgid "Language"
 msgstr ""
 
 #: core/src/fields.c
+msgid "Update"
+msgstr ""
+
+#: core/src/fields.c
 msgid "Volume"
 msgstr ""
 
 #: core/src/fields.c
 msgid "Power off"
-msgstr ""
-
-#: core/src/fields.c
-msgid "Update"
 msgstr ""
 
 #: core/src/fields.c
@@ -80,6 +80,10 @@ msgstr ""
 msgid "Timer 2"
 msgstr ""
 
+#: core/src/fields.c
+msgid "Length"
+msgstr ""
+
 #: core/src/fields.c core/src/view.c
 msgid "Timer 3"
 msgstr ""
@@ -89,15 +93,11 @@ msgid "Alarm"
 msgstr ""
 
 #: core/src/fields.c
-msgid "Length"
+msgid "Days"
 msgstr ""
 
 #: core/src/fields.c
 msgid "Repeat"
-msgstr ""
-
-#: core/src/fields.c
-msgid "Days"
 msgstr ""
 
 #: core/src/fields.c
@@ -279,11 +279,6 @@ msgstr ""
 
 #: core/src/view.c
 msgctxt "month, short"
-msgid "Dec"
-msgstr ""
-
-#: core/src/view.c
-msgctxt "month, short"
 msgid "Nov"
 msgstr ""
 
@@ -295,6 +290,11 @@ msgstr ""
 #: core/src/view.c
 msgctxt "month, short"
 msgid "Sep"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "month, short"
+msgid "Dec"
 msgstr ""
 
 #: core/src/view.c
@@ -454,11 +454,6 @@ msgstr ""
 
 #: core/src/view.c
 msgctxt "button"
-msgid "LAP"
-msgstr ""
-
-#: core/src/view.c
-msgctxt "button"
 msgid "RESET"
 msgstr ""
 
@@ -469,7 +464,7 @@ msgstr ""
 
 #: core/src/view.c
 msgctxt "button"
-msgid "BACK"
+msgid "LAP"
 msgstr ""
 
 #: core/src/view.c
@@ -479,17 +474,32 @@ msgstr ""
 
 #: core/src/view.c
 msgctxt "button"
-msgid "OK"
+msgid "BACK"
 msgstr ""
 
 #: core/src/view.c
 msgctxt "button"
-msgid "YES"
+msgid "SET"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "button"
+msgid "INFO"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "button"
+msgid "TURN"
 msgstr ""
 
 #: core/src/view.c
 msgctxt "button"
 msgid "NO"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "button"
+msgid "YES"
 msgstr ""
 
 #: core/src/view.c
@@ -510,6 +520,11 @@ msgstr ""
 #: core/src/view.c
 msgctxt "button"
 msgid "→TIMER 3"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "button"
+msgid "OK"
 msgstr ""
 
 #: core/src/view.c

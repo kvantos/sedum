@@ -17,6 +17,9 @@ typedef enum {
     JOB_NEXT_APP,
     JOB_HOME,
     JOB_REFRESH,
+    JOB_TURN,
+    JOB_INFO,
+    JOB_INFO_END,
     JOB_SETTINGS,
     JOB_UP,
     JOB_DOWN,
@@ -32,6 +35,7 @@ typedef enum {
     JOB_MORE,
     JOB_LESS,
     JOB_BACK,
+    JOB_OPEN, // a field of the list
     JOB_OK,
     JOB_YES,
     JOB_NO,
@@ -114,7 +118,8 @@ void sed_need_redraw(sed_effects *out, sed_redraw kind);
 void sed_save(sed_effects *out, sed_record r);
 void sed_append(char *buf, size_t size, const char *format, ...) __attribute__((format(printf, 3, 4)));
 void sed_format_time(const sed_state *s, int hour, int minute, char *buf, size_t size);
-typedef enum { DATE_SHORT, DATE_YEAR, DATE_LONG } date_style; // Jan 1 | Jan 1, 2027 | January 1, 2027
+// Jan 1 | January 1 | Jan 1, 2027 | January 1, 2027
+typedef enum { DATE_SHORT, DATE_DAY, DATE_YEAR, DATE_LONG } date_style;
 typedef struct {
     uint8_t order[3];           // 0 year, 1 month, 2 day, as they follow each other in the text
     uint8_t from[3], length[3]; // bytes, by position

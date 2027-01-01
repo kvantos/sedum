@@ -58,6 +58,28 @@ static void test_pictures(void)
     TEST_ASSERT_EQUAL(0, different);
 }
 
+// However the picture is turned, a label is in the corner of its button.
+static void test_labels_stay_beside_their_buttons(void)
+{
+    for (int turned = 0; turned < 4; turned++) {
+        for (int b = 0; b < SED_BTN_COUNT; b++) {
+            sed_view v = {.screen = SED_SCREEN_MAIN, .clock_unset = true, .moon = -1, .battery = -1};
+            v.turned = (uint8_t)turned;
+            snprintf(v.label[b].press, sizeof v.label[b].press, "WORD");
+            sed_ui_draw(&v, picture);
+            int black[2][2] = {{0}}; // [bottom][right], squares of 40 pixels in the corners of the device
+            for (int y = 0; y < SED_HEIGHT; y++)
+                for (int x = 0; x < SED_WIDTH; x++)
+                    if ((x < 40 || x >= 160) && (y < 40 || y >= 160) && !(picture[y * 25 + x / 8] & 0x80 >> x % 8))
+                        black[y >= 160][x >= 160]++;
+            for (int k = 0; k < 4; k++) {
+                bool here = layout.button[b].bottom == k / 2 && layout.button[b].right == k % 2;
+                TEST_ASSERT_EQUAL(here, black[k / 2][k % 2] > 30);
+            }
+        }
+    }
+}
+
 int main(int argc, char **argv)
 {
     sed_ui_init(&layout);
@@ -70,5 +92,6 @@ int main(int argc, char **argv)
     }
     UNITY_BEGIN();
     RUN_TEST(test_pictures);
+    RUN_TEST(test_labels_stay_beside_their_buttons);
     return UNITY_END();
 }

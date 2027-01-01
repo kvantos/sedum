@@ -48,14 +48,47 @@ static void test_set_opens_the_settings_of_the_current_app(void)
     TEST_ASSERT_EQUAL(SED_MODE_VIEW, dev.s.nav.mode);
 }
 
-static void test_plus_and_minus_do_nothing_on_main(void)
+static void test_plus_turns_the_picture(void)
 {
-    sed_state before = dev.s;
-    int draws = dev.draws;
-    dev_press(PLUS);
+    for (int i = 1; i <= 4; i++) {
+        dev_press(PLUS);
+        sed_view v;
+        dev_view(&v);
+        TEST_ASSERT_EQUAL(i % 4, v.turned);
+    }
+    dev_press_n(PLUS, 3);
+    dev_app(SED_APP_TIMERS); // every screen is turned
+    sed_view v;
+    dev_view(&v);
+    TEST_ASSERT_EQUAL(3, v.turned);
+    dev_restart(false, HOUR);
+    TEST_ASSERT_EQUAL(3, dev.s.device.turned);
+}
+
+static void test_minus_shows_and_hides_information(void)
+{
+    sed_view v;
     dev_press(MINUS);
-    TEST_ASSERT_EQUAL(draws, dev.draws);
-    TEST_ASSERT_EQUAL_MEMORY(&before.clock, &dev.s.clock, sizeof before.clock);
+    dev_view(&v);
+    TEST_ASSERT_TRUE(v.info);
+    CHECK_TEXT("BACK", label[MINUS].press);
+    dev_press(MINUS);
+    dev_view(&v);
+    TEST_ASSERT_FALSE(v.info);
+
+    dev_press(MINUS);
+    dev_time(2 * MINUTE - 1000);
+    TEST_ASSERT_TRUE(dev.s.nav.info);
+    int draws = dev.draws;
+    dev_time(1000); // nobody pressed anything for 2 minutes
+    TEST_ASSERT_FALSE(dev.s.nav.info);
+    TEST_ASSERT_GREATER_THAN(draws, dev.draws);
+
+    dev_press(MINUS);
+    dev_press(FUNCT);
+    dev_hold(FUNCT, 1100);
+    TEST_ASSERT_EQUAL(SED_APP_MAIN, dev.s.nav.app);
+    TEST_ASSERT_FALSE(dev.s.nav.info);
 }
 
 int main(void)
@@ -65,6 +98,7 @@ int main(void)
     RUN_TEST(test_holding_funct_returns_to_main);
     RUN_TEST(test_two_minutes_without_a_press);
     RUN_TEST(test_set_opens_the_settings_of_the_current_app);
-    RUN_TEST(test_plus_and_minus_do_nothing_on_main);
+    RUN_TEST(test_plus_turns_the_picture);
+    RUN_TEST(test_minus_shows_and_hides_information);
     return UNITY_END();
 }
