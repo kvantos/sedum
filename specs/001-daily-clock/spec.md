@@ -4,7 +4,7 @@
 
 **Created**: 2027-01-01
 
-**Status**: Draft
+**Status**: Approved 2027-01-01, with the top bar and battery level added at approval
 
 **Input**: User description: "An auxiliary everyday-carry device, something like a smart watch but the size of a
 pager. Main screen with clock, temperature, humidity, date, daylight saving status, second timezone and alarm
@@ -181,7 +181,31 @@ The user never has to remember button jobs, because the screen names them.
 
 ---
 
-### User Story 7 - Carry it for days (Priority: P3)
+### User Story 7 - See time and status in every app (Priority: P2)
+
+While a stopwatch or another app is on the screen, the user still sees the time, date, battery level and wireless
+status in a bar along the top.
+
+**Why this priority**: Without it, the user has to leave the running app to check the time.
+
+**Independent Test**: Open every screen other than Main, including settings and a ringing alert, and check the bar's
+values as minutes pass and the battery level changes.
+
+**Acceptance Scenarios**:
+
+1. **Given** any screen other than Main, **When** it is showing, **Then** a bar along the top shows the time, date
+   and battery level.
+2. **Given** the stopwatch is running on the screen, **When** a minute passes, **Then** the bar shows the new time.
+3. **Given** the user is on Main, **When** they look at it, **Then** there is no top bar, and Main itself shows the
+   battery level.
+4. **Given** Wi-Fi or Bluetooth is switched on, **When** any screen is showing, **Then** its symbol is shown, in the
+   bar or on Main; **When** it is off, **Then** there is no symbol.
+5. **Given** the clock has not been set, **When** a screen other than Main is showing, **Then** the bar shows
+   `--:--` and no date.
+
+---
+
+### User Story 8 - Carry it for days (Priority: P3)
 
 The user carries the device for days between charges, knows when the battery is low, and can switch it off for
 storage.
@@ -236,66 +260,76 @@ again with the buttons.
   only.
 - **FR-003**: With any interval other than every minute, Main MUST show the time at which it was drawn.
 - **FR-004**: REFRESH MUST measure temperature and humidity again and redraw the whole screen cleanly.
-- **FR-005**: Main MUST show marks for a running timer, a running stopwatch, a low battery (15% or less), muted
-  sound and a missed alert, whenever they apply.
+- **FR-005**: Main MUST show the battery level in percent, and marks for a running timer, a running stopwatch, a low
+  battery (15% or less), muted sound and a missed alert, whenever they apply.
+
+**Top bar and status**
+
+- **FR-006**: Every screen other than Main, including settings, editing and alerts, MUST show a top bar with the
+  time, date, battery level and wireless status. Main MUST NOT show the bar.
+- **FR-007**: The bar's time MUST be correct to the minute whenever such a screen is showing, whatever update
+  interval is chosen for Main.
+- **FR-008**: Wi-Fi and Bluetooth symbols MUST be shown, on Main and in the bar, only while that radio is on. This
+  feature has no wireless functions, so on the device they never appear yet.
+- **FR-009**: New apps MUST get the top bar without extra work.
 
 **Time and timezones**
 
-- **FR-006**: The device MUST calculate local time and daylight saving status from built-in timezone rules, without
+- **FR-010**: The device MUST calculate local time and daylight saving status from built-in timezone rules, without
   a network.
-- **FR-007**: The user MUST be able to choose home and second timezones by region and place.
-- **FR-008**: Each timezone MUST have a daylight saving mode of Auto, On or Off. This feature always uses Auto and
+- **FR-011**: The user MUST be able to choose home and second timezones by region and place.
+- **FR-012**: Each timezone MUST have a daylight saving mode of Auto, On or Off. This feature always uses Auto and
   offers no menu to change it.
-- **FR-009**: A timezone without daylight saving MUST show DST OFF.
-- **FR-010**: If the time is unknown, the device MUST say so, and alarms MUST be shown as inactive until it is set.
+- **FR-013**: A timezone without daylight saving MUST show DST OFF.
+- **FR-014**: If the time is unknown, the device MUST say so, and alarms MUST be shown as inactive until it is set.
 
 **Apps, buttons and settings**
 
-- **FR-011**: FUNCT MUST move through Main, Alarms, Timers and Stopwatch in that order and then back to Main.
+- **FR-015**: FUNCT MUST move through Main, Alarms, Timers and Stopwatch in that order and then back to Main.
   Holding it MUST return to Main.
-- **FR-012**: Buttons MUST act as listed in the Button Model.
-- **FR-013**: Every screen MUST label each button that has a job, beside that button.
-- **FR-014**: Holding SET for 3 seconds MUST open the settings of the current app. There MUST NOT be a global
+- **FR-016**: Buttons MUST act as listed in the Button Model.
+- **FR-017**: Every screen MUST label each button that has a job, beside that button.
+- **FR-018**: Holding SET for 3 seconds MUST open the settings of the current app. There MUST NOT be a global
   settings app.
-- **FR-015**: Main's settings MUST contain time, date, home and second timezone, 12/24-hour, °C/°F, date format and
+- **FR-019**: Main's settings MUST contain time, date, home and second timezone, 12/24-hour, °C/°F, date format and
   first day of the week, followed by volume, update interval and power off.
-- **FR-016**: Alarm settings MUST contain the snooze length. Timer settings MUST contain the default length of each
+- **FR-020**: Alarm settings MUST contain the snooze length. Timer settings MUST contain the default length of each
   timer.
-- **FR-017**: Alarms, settings and timer defaults MUST survive restart, power off and an empty battery.
-- **FR-018**: Alarms, Timers and a stopped Stopwatch MUST return to Main after 2 minutes without a button press.
+- **FR-021**: Alarms, settings and timer defaults MUST survive restart, power off and an empty battery.
+- **FR-022**: Alarms, Timers and a stopped Stopwatch MUST return to Main after 2 minutes without a button press.
 
 **Alarms**
 
-- **FR-019**: The device MUST start with no alarms and allow up to 10.
-- **FR-020**: Each alarm MUST have a time, an on/off state, and one repeat type: once at the next such time, daily,
+- **FR-023**: The device MUST start with no alarms and allow up to 10.
+- **FR-024**: Each alarm MUST have a time, an on/off state, and one repeat type: once at the next such time, daily,
   chosen weekdays, one specific date, or monthly on a chosen day.
-- **FR-021**: A monthly alarm on the 29th, 30th or 31st MUST ring on the last day of any shorter month.
-- **FR-022**: A once or specific-date alarm MUST switch itself off after it has rung, and stay in the list.
+- **FR-025**: A monthly alarm on the 29th, 30th or 31st MUST ring on the last day of any shorter month.
+- **FR-026**: A once or specific-date alarm MUST switch itself off after it has rung, and stay in the list.
 
 **Alerts**
 
-- **FR-023**: Alarms and timers MUST alert from every screen and while the device sleeps.
-- **FR-024**: While an alert rings, SET MUST stop it and any other button MUST snooze it for the snooze length.
-- **FR-025**: An unanswered alert MUST ring for 1 minute, snooze by itself up to 3 times, and then be shown as
+- **FR-027**: Alarms and timers MUST alert from every screen and while the device sleeps.
+- **FR-028**: While an alert rings, SET MUST stop it and any other button MUST snooze it for the snooze length.
+- **FR-029**: An unanswered alert MUST ring for 1 minute, snooze by itself up to 3 times, and then be shown as
   missed.
-- **FR-026**: Alerts due at the same time MUST each be shown.
+- **FR-030**: Alerts due at the same time MUST each be shown.
 
 **Timers and stopwatch**
 
-- **FR-027**: There MUST be 3 timers, each settable from 1 second to 99:59:59, able to run at the same time.
-- **FR-028**: Running timers MUST continue after an unexpected restart. A timer that ended meanwhile MUST alert at
+- **FR-031**: There MUST be 3 timers, each settable from 1 second to 99:59:59, able to run at the same time.
+- **FR-032**: Running timers MUST continue after an unexpected restart. A timer that ended meanwhile MUST alert at
   once.
-- **FR-029**: The stopwatch MUST show hundredths of a second when stopped and MUST use the moment of the button
+- **FR-033**: The stopwatch MUST show hundredths of a second when stopped and MUST use the moment of the button
   press.
-- **FR-030**: The stopwatch MUST keep up to 20 laps. Further presses of LAP MUST NOT affect timing, and the screen
+- **FR-034**: The stopwatch MUST keep up to 20 laps. Further presses of LAP MUST NOT affect timing, and the screen
   MUST say that the list is full.
-- **FR-031**: Clock, timezone and daylight saving changes MUST NOT affect timers or the stopwatch.
+- **FR-035**: Clock, timezone and daylight saving changes MUST NOT affect timers or the stopwatch.
 
 **Power**
 
-- **FR-032**: The press that wakes the device MUST also do its job.
-- **FR-033**: Power off MUST need confirmation and MUST say that alarms will not ring while the device is off.
-- **FR-034**: The clock MUST keep the time while the device is off, as long as the battery is connected and not
+- **FR-036**: The press that wakes the device MUST also do its job.
+- **FR-037**: Power off MUST need confirmation and MUST say that alarms will not ring while the device is off.
+- **FR-038**: The clock MUST keep the time while the device is off, as long as the battery is connected and not
   empty.
 
 ### Key Entities
@@ -323,8 +357,8 @@ again with the buttons.
 - **SC-006**: A person who has never used the device can set time, date and both timezones in under 3 minutes,
   using only the labels on the screen.
 - **SC-007**: Every button press gives a visible or audible response within 1 second, including from sleep.
-- **SC-008**: With the 1-minute interval and ordinary use (two alerts and 20 button presses a day), a 500 mAh
-  battery lasts at least 7 days.
+- **SC-008**: With the 1-minute interval and ordinary use (two alerts and 20 button presses a day), a 1000 mAh
+  battery lasts at least 14 days.
 - **SC-009**: Alarm times and daylight saving status are correct for every DST change in the built-in timezones
   over the next 10 years, compared with the public timezone database.
 
@@ -336,7 +370,9 @@ again with the buttons.
 - **Alarm timezone**: alarms always use the home timezone.
 - **Timer alerts** can be snoozed like alarms, using the same snooze length.
 - **Temperature** is measured inside the device, so it reads warmer when carried in a pocket.
-- **Battery size** is not known yet. SC-008 assumes 500 mAh, and the real figure will be measured on the board.
+- **Battery**: 1000 mAh. SC-008 is a target, and the real figure will be measured on the board.
+- **Charging** is not shown on the screen, because the first board does not tell the processor about it. The board's
+  own charging light shows it.
 - **Sound only**: the first board has no vibration motor, so alerts use the speaker and the screen.
 - **Language**: screens are in English. Alarms and timers have no custom names.
 - **Two added buttons** must be wired to the board before the hardware checks.

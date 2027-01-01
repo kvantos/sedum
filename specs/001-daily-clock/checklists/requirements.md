@@ -32,5 +32,6 @@
 ## Notes
 - First check found four gaps, now fixed: running timers after a restart had no requirement, "low battery" had no
   threshold, snoozed alerts were not visible on Main, and the starting timezone was not stated.
-- SC-008 (battery life) is a target. The real battery size is unknown until it is measured on the board.
+- SC-008 (battery life) is a target for the maintainer's 1000 mAh battery, to be measured on the board.
+- Checked again after adding the top bar (User Story 7) and battery level: all items still pass.
 - Button names and the e-paper's slow drawing are mentioned because the user sees them, not as design choices.
