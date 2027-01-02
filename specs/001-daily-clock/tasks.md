@@ -180,7 +180,7 @@ description: "Task list for the daily clock"
 - [x] T057 [P] [US9] Add place names from CLDR to `tools/gen_tz.py`, creating `core/src/city_names.c`, with the licence in `core/src/city_names.LICENSE`
 - [x] T058 [US9] Create `po/sedum.pot` and translate `po/ru.po`, `po/fr.po`, `po/es.po` and `po/de.po`, each with `X-Checked-By` in its header
 - [x] T059 [US9] Explain in `po/README.md` how to correct a translation or add a language
-- [ ] T060 [US9] Maintainer checks `po/ru.po`
+- [x] T060 [US9] Maintainer checks `po/ru.po`
 
 **Checkpoint**: everything is complete in the simulator. **Maintainer tries the simulator here.**
 
