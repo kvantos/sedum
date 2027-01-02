@@ -3,7 +3,8 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "dial.h"
+#include "draw.h"
+#include "pixels.h"
 
 static sed_layout layout;
 static lv_display_t *display;
@@ -14,11 +15,15 @@ static struct {
     int x1, y1, x2, y2;
 } placed[64];
 static int placed_count, faults;
-static char fault_text[128];
+static char fault_text[200];
+static const char *source;
+
+void check_source(const char *file_and_line) { source = file_and_line; }
 
 static void fault(const char *what, const char *text)
 {
-    if (!faults++) snprintf(fault_text, sizeof fault_text, "%s: '%s'", what, text);
+    if (!faults++)
+        snprintf(fault_text, sizeof fault_text, "%s%s%s: '%s'", source ? source : "", source ? ": " : "", what, text);
 }
 
 static void check_place(int x, int y, int w, int h, const char *text)
@@ -36,12 +41,7 @@ static void check_place(int x, int y, int w, int h, const char *text)
 static void check_characters(const lv_font_t *font, const char *text)
 {
     for (uint32_t i = 0; text[i];) {
-        uint32_t c = 0;
-        unsigned char b = (unsigned char)text[i];
-        int n = b < 0x80 ? 1 : b < 0xE0 ? 2 : b < 0xF0 ? 3 : 4;
-        c = n == 1 ? b : b & (0xFFu >> (n + 1));
-        for (int k = 1; k < n; k++) c = c << 6 | ((unsigned char)text[i + (uint32_t)k] & 0x3F);
-        i += (uint32_t)n;
+        uint32_t c = px_next_character(text, &i);
         lv_font_glyph_dsc_t g;
         if (c != '\n' && (!lv_font_get_glyph_dsc(font, &g, c, 0) || g.is_placeholder)) fault("missing character", text);
     }
@@ -118,6 +118,19 @@ void put(int x, int y, side align, const lv_font_t *font, const char *text, bool
         lv_obj_set_style_bg_opa(label, LV_OPA_COVER, 0);
     }
     lv_obj_set_pos(label, x, y);
+}
+
+void paint(int x, int y, side align, const lv_font_t *font, const char *text, bool inverted)
+{
+    if (!text[0]) return;
+    int w = width_of(font, text);
+    if (align == CENTER) x -= w / 2;
+    if (align == RIGHT) x -= w;
+    check_place(x, y, w, font->line_height, text);
+    check_characters(font, text);
+    if (inverted)
+        for (int i = 0; i < w * font->line_height; i++) px_dot(x + i % w, y + i / w, true);
+    px_text(x, y, font, text, !inverted);
 }
 
 int put_wrapped(int y, int max_height, const lv_font_t *font, const char *text)
@@ -263,14 +276,16 @@ void sed_ui_draw(const sed_view *v, uint8_t *picture)
     if (v->has_bar) draw_bar(v);
     draw_labels(v);
     draw_screen(v);
-    if (!picture) return;
+    px_begin(NULL);
+    if (!picture) {
+        if (v->screen == SED_SCREEN_MAIN) draw_face(v); // only the checks
+        return;
+    }
     lv_obj_invalidate(lv_screen_active());
     lv_refr_now(display);
     check_memory(); // drawing takes some too
     uint8_t *drawn = buffer + 8;
-    if (v->screen == SED_SCREEN_MAIN) {
-        if (v->face != SED_FACE_DIGITAL) dial_shapes(v, drawn);
-        moon_shape(v, drawn);
-    }
+    px_begin(drawn);
+    if (v->screen == SED_SCREEN_MAIN) draw_face(v);
     copy_turned(drawn, picture, v->turned);
 }

@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "sedum/calendar.h"
+#include "sedum/faces.h"
 #include "sedum/sedum.h"
 #include "sedum/timezone.h"
 #include "sedum/view.h"
@@ -17,6 +18,9 @@
 #define PLUS   SED_BTN_PLUS
 #define MINUS  SED_BTN_MINUS
 #define SET    SED_BTN_SET
+
+// Numbers of the faces in ui/faces
+enum { NUMBER_DIGITAL, NUMBER_HANDS_12, NUMBER_HANDS_24, NUMBER_ONE_HAND_12, NUMBER_ONE_HAND_24 };
 
 typedef struct {
     sed_state s;

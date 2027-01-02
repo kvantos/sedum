@@ -205,7 +205,7 @@ static void test_clock_face(void)
     CHECK_TEXT("One hand, 24 h", value);
     dev_press(SET);
     dev_restart(false, HOUR);
-    TEST_ASSERT_EQUAL(SED_FACE_ONE_24, dev.s.clock.face);
+    TEST_ASSERT_EQUAL(NUMBER_ONE_HAND_24, dev.s.clock.face);
 }
 
 static void test_language(void)

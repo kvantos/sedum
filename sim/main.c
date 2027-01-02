@@ -6,6 +6,7 @@
 #include <time.h>
 
 #include "layout.h"
+#include "live.h"
 #include "sedum/platform.h"
 #include "storage.h"
 
@@ -246,6 +247,14 @@ static void button(int b, bool down)
     draw_window(false);
 }
 
+static void draw_again(void)
+{
+    sed_view v;
+    sed_view_build(&state, now(), &v);
+    sed_ui_draw(&v, runner.picture);
+    show(runner.picture, false);
+}
+
 static void measure_again(void)
 {
     sed_event e = {.type = SED_EV_CLIMATE, .at = now()};
@@ -254,10 +263,7 @@ static void measure_again(void)
     e = (sed_event){.type = SED_EV_BATTERY, .at = now()};
     e.u.battery.present = battery(&e.u.battery.percent);
     sed_run(&runner, &e);
-    sed_view v;
-    sed_view_build(&state, now(), &v);
-    sed_ui_draw(&v, runner.picture);
-    show(runner.picture, false);
+    draw_again();
 }
 
 static void jump(void)
@@ -422,15 +428,21 @@ int main(int argc, char **argv)
     sed_run_start(&runner, chip.known, false);
 
     bool go_on = true;
+    uint64_t looked = 0;
     while (go_on) {
         int64_t wait = is_off || runner.next_wake == SED_NEVER ? 1000 : (runner.next_wake - now()) / chip.speed;
         SDL_Event e;
-        if (SDL_WaitEventTimeout(&e, wait < 1 ? 1 : wait > 1000 ? 1000 : (int)wait)) {
+        if (SDL_WaitEventTimeout(&e, wait < 1 ? 1 : wait > 200 ? 200 : (int)wait)) {
             do go_on = handle(&e) && go_on;
             while (SDL_PollEvent(&e));
         }
         if (!is_off) sed_run_time(&runner);
+        if (SDL_GetTicks64() - looked >= 200) { // for changed layout files
+            looked = SDL_GetTicks64();
+            if (live_faces(FACES_DIR) && !is_off) draw_again();
+        }
     }
+    live_end();
     store_clock();
     SDL_Quit();
     return 0;

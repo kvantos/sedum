@@ -1,0 +1,83 @@
+# Large digits. Number 0 is also shown while the clock is not set.
+number = 0
+name = "Digital"
+
+[[text]]
+text = "{time}"
+at = [80, 15]
+align = "center"
+font = "digits 56"
+when = "clock"
+
+[[text]] # no moon beside it, so in the middle
+text = "{time}"
+at = [100, 15]
+align = "center"
+font = "digits 56"
+when = "not clock"
+
+[[text]]
+text = "{am pm}"
+at = [181, 53]
+align = "center"
+font = "bold"
+
+[[use]]
+part = "moon"
+
+[[text]]
+text = "{date}"
+at = [100, 72]
+align = "center"
+font = ["bold", "normal", "small"]
+width = 196
+
+# From here on each text stands below the last one.
+[[text]]
+text = "{message}"
+at = [100, 93]
+align = "center"
+width = 192
+wrap = true
+step = 17
+when = "not clock"
+
+[[row]]
+left = "{home}"
+right = "{dst}"
+at = [2, 93]
+width = 196
+font = ["normal", "small"]
+when = "clock"
+
+[[row]]
+left = "{second place}"
+right = "{second date}, {second time}"
+at = [2, "next"]
+width = 196
+font = ["normal", "small"]
+when = "clock"
+
+[[text]]
+text = "{temperature}  {humidity}"
+at = [100, "next"]
+align = "center"
+font = ["normal", "small"]
+width = 196
+
+[[text]]
+text = "{alarm}"
+at = [100, "next"]
+align = "center"
+font = ["normal", "small"]
+width = 196
+
+[[text]]
+text = "{as of}"
+at = [2, 170]
+font = ["normal", "small"]
+width = 136 # leaves room for four marks
+
+[[marks]]
+at = [198, 171]
+align = "right"

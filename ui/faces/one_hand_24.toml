@@ -1,0 +1,69 @@
+# Only the hour hand, once around a day. Each small tick is 15 minutes.
+number = 4
+name = "One hand, 24 h"
+
+[[ticks]]
+at = [100, 99]
+count = 24
+from = 70
+to = 80
+width = 3
+
+[[ticks]] # half hours
+at = [100, 99]
+count = 48
+except = 2
+from = 73
+to = 80
+width = 1
+
+[[ticks]]
+at = [100, 99]
+count = 96
+except = 2
+from = 77
+to = 80
+width = 1
+
+[[numbers]]
+at = [100, 99]
+radius = 62
+font = "small"
+step = 2
+when = "not info"
+
+[[use]]
+part = "middle"
+
+[[zone_dial]]
+at = [62, 99]
+radius = 17
+hours = 24
+
+[[hand]]
+shows = "hour"
+at = [100, 99]
+hours = 24
+length = 74
+tail = 12
+width = 4
+tip = 2
+edge = 1.5
+when = "not info"
+
+[[disc]]
+at = [100, 99]
+radius = 5
+when = "not info"
+
+[[disc]]
+at = [100, 99]
+radius = 1
+color = "white"
+when = "not info"
+
+[[use]]
+part = "corners"
+
+[[use]]
+part = "moon"

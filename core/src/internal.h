@@ -2,6 +2,7 @@
 #pragma once
 
 #include "sedum/calendar.h"
+#include "sedum/faces.h"
 #include "sedum/i18n.h"
 #include "sedum/sedum.h"
 #include "sedum/timezone.h"
@@ -132,6 +133,7 @@ typedef struct {
 // Adds to buf. parts may be NULL.
 void sed_format_date(const sed_state *s, int year, int month, int day, date_style style, char *buf, size_t size,
                      date_parts *parts);
+int sed_face_index(uint8_t number);                 // in the list of faces; 0 if there is no such face any more
 int sed_weekday_at(const sed_state *s, int column); // with the chosen first day of the week
 const char *sed_weekday_short(const sed_state *s, int weekday);
 const char *sed_place(const sed_state *s, uint16_t zone);

@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "dial.h"
+#include "draw.h"
 
 #define MIDDLE (SED_WIDTH / 2)
 #define INNER  (SED_WIDTH - 2 * MARGIN)
@@ -11,81 +11,6 @@
 
 #define TEXT_FONTS   &sedum_text_14, &sedum_text_12
 #define NUMBER_FONTS &sedum_digits_56, &sedum_digits_40, &sedum_digits_32, &sedum_bold_24
-
-// Left and right text in one row, or in two if they are too long. Returns the height.
-static int put_pair(int y, const char *left, const char *right)
-{
-    char both[160];
-    snprintf(both, sizeof both, "%s  %s", left, right);
-    const lv_font_t *font = FITTING(both, INNER, TEXT_FONTS);
-    bool two_rows = width_of(font, both) > INNER;
-    put(MARGIN, y, LEFT, font, left, false);
-    if (two_rows) y += font->line_height;
-    put(SED_WIDTH - MARGIN, y, RIGHT, font, right, false);
-    return two_rows ? 2 * font->line_height + 2 : 16;
-}
-
-static int put_centered(int y, const char *text)
-{
-    const lv_font_t *font = FITTING(text, INNER, TEXT_FONTS);
-    put(MIDDLE, y, CENTER, font, text, false);
-    return 16;
-}
-
-// Small symbols in a lower corner, in rows of up to per_row. Returns the width of the lowest row.
-static int draw_marks(const sed_view *v, side corner, int per_row)
-{
-    const struct {
-        bool on;
-        const char *symbol;
-    } marks[] = {{v->mark_timer, SYMBOL_TIMER},
-                 {v->mark_stopwatch, SYMBOL_STOPWATCH},
-                 {v->mark_muted, SYMBOL_MUTED},
-                 {v->mark_missed, SYMBOL_MISSED}};
-    int n = 0;
-    for (int i = 0; i < 4; i++) {
-        if (!marks[i].on) continue;
-        int from_edge = MARGIN + n % per_row * 15, y = BOTTOM - 13 - n / per_row * 13;
-        put(corner == LEFT ? from_edge : SED_WIDTH - from_edge, y, corner, &sedum_symbols, marks[i].symbol, false);
-        n++;
-    }
-    return (n < per_row ? n : per_row) * 15;
-}
-
-static void draw_digital(const sed_view *v)
-{
-    put(v->moon < 0 ? MIDDLE : 80, 15, CENTER, &sedum_digits_56, v->time, false);
-    put(MOON_X, 53, CENTER, &sedum_bold_16, v->am_pm, false);
-    moon_text(v);
-    int y = 72;
-    put(MIDDLE, y, CENTER, FITTING(v->date, INNER, &sedum_bold_16, TEXT_FONTS), v->date, false);
-    y += 21;
-    if (v->clock_unset) {
-        y += put_wrapped(y, 60, &sedum_text_14, v->message) + 3;
-    } else {
-        y += put_pair(y, v->home, v->dst);
-        char second[64];
-        snprintf(second, sizeof second, "%s, %s", v->second_date, v->second_time);
-        y += put_pair(y, v->second_name, second);
-    }
-    char climate[32];
-    snprintf(climate, sizeof climate, "%s  %s", v->temperature, v->humidity);
-    y += put_centered(y, climate);
-    y += put_centered(y, v->alarm);
-    int marks = draw_marks(v, RIGHT, 4);
-    put(MARGIN, BOTTOM - 14, LEFT, FITTING(v->as_of, INNER - marks, TEXT_FONTS), v->as_of, false);
-}
-
-static void draw_main(const sed_view *v)
-{
-    if (v->face == SED_FACE_DIGITAL) {
-        draw_digital(v);
-        return;
-    }
-    dial_texts(v);
-    moon_text(v);
-    draw_marks(v, LEFT, 3);
-}
 
 // Today is inverted, and a day with an alarm has a bar below its number.
 static void draw_calendar(const sed_view *v)
@@ -176,7 +101,7 @@ static void draw_confirm(const sed_view *v)
 void draw_screen(const sed_view *v)
 {
     switch (v->screen) {
-    case SED_SCREEN_MAIN: draw_main(v); break;
+    case SED_SCREEN_MAIN: break; // drawn by draw_face()
     case SED_SCREEN_CALENDAR: draw_calendar(v); break;
     case SED_SCREEN_LIST: draw_list(v); break;
     case SED_SCREEN_EDIT: draw_edit(v); break;

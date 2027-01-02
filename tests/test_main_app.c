@@ -199,11 +199,11 @@ static void test_cold_on_a_face_with_hands(void)
 
 static void test_face_with_hands(void)
 {
-    dev.s.clock.face = SED_FACE_24;
+    dev.s.clock.face = NUMBER_HANDS_24;
     dev_add_alarm((sed_alarm){.enabled = true, .hour = 7, .repeat = SED_DAILY, .month_day = 1});
     sed_view v;
     dev_view(&v);
-    TEST_ASSERT_EQUAL(SED_FACE_24, v.face);
+    TEST_ASSERT_EQUAL(NUMBER_HANDS_24, v.face);
     TEST_ASSERT_EQUAL(14 * 60 + 35, v.minutes);
     TEST_ASSERT_EQUAL(22 * 60 + 35, v.second_minutes);
     TEST_ASSERT_EQUAL_STRING("Fri", v.dial_weekday);
@@ -213,9 +213,9 @@ static void test_face_with_hands(void)
     TEST_ASSERT_EQUAL_STRING("Sat", v.alarm_day);
     TEST_ASSERT_EQUAL_STRING("07:00", v.alarm_time);
     dev_start_unset();
-    dev.s.clock.face = SED_FACE_24;
+    dev.s.clock.face = NUMBER_HANDS_24;
     dev_view(&v);
-    TEST_ASSERT_EQUAL(SED_FACE_DIGITAL, v.face); // hands cannot show an unknown time
+    TEST_ASSERT_EQUAL(NUMBER_DIGITAL, v.face); // hands cannot show an unknown time
 }
 
 static void test_marks(void)

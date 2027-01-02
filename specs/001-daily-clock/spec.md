@@ -457,7 +457,7 @@ The user chooses how Main shows the time: in digits, or on a round face with han
 
 ### Out of Scope
 
-- Pomodoro (feature 002) and the breathing timer (feature 003).
+- Layout files for Main (feature 002), Pomodoro (feature 003) and the breathing timer (feature 004).
 - Wi-Fi time synchronization and any other network use.
 - The menu for changing the daylight saving mode by hand.
 - Boards other than the first one and the simulator.

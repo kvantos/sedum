@@ -1,0 +1,72 @@
+# Inside a dial: window with the date, bell, and with INFO what the hands cover and what has no other place.
+
+[[box]]
+at = [150, 84]
+align = "right"
+height = 31
+round = 3
+texts = [
+    { text = "{weekday}", font = "small", y = 2 },
+    { text = "{day}", font = "bold", y = 14 },
+]
+
+[[symbol]]
+name = "bell"
+at = [100, 119]
+align = "center"
+when = ["not info", "alarm"]
+
+[[symbol]]
+name = "crossed bell"
+at = [100, 119]
+align = "center"
+when = ["not info", "not alarm"]
+
+[[text]]
+text = "{as of}"
+at = [100, 131]
+align = "center"
+font = "small"
+when = "not info"
+
+[[text]]
+text = "{month and day}"
+at = [100, 41]
+align = "center"
+font = "small"
+when = "info"
+
+[[text]]
+text = "{time} {am pm} {dst}"
+at = [100, 53]
+align = "center"
+font = "bold"
+when = "info"
+
+[[text]]
+text = "{home}"
+at = [100, 69]
+align = "center"
+font = "small"
+when = "info"
+
+[[text]]
+text = "{second place}"
+at = [100, 117]
+align = "center"
+font = "small"
+when = "info"
+
+[[text]]
+text = "{second time}"
+at = [100, 129]
+align = "center"
+font = "bold"
+when = "info"
+
+[[text]]
+text = "{second month and day}"
+at = [100, 146]
+align = "center"
+font = "small"
+when = "info"

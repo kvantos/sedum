@@ -45,7 +45,7 @@ static void test_every_place(void)
             dev.s.clock.hour12 = true;
             dev.s.clock.home_zone = dev.s.clock.second_zone = z;
             draw(sed_zones[z].name, l);
-            dev.s.clock.face = SED_FACE_12;
+            dev.s.clock.face = NUMBER_HANDS_12;
             dev.s.nav.look = SED_LOOK_INFO;
             draw(sed_zones[z].name, l);
             dev.s.nav.look = SED_LOOK_FACE;
@@ -77,8 +77,8 @@ static void test_every_month(void)
             dev_send((sed_event){.type = SED_EV_CLIMATE, .u.climate = {true, -1240, 100}});
             dev_add_alarm(
                 (sed_alarm){.enabled = true, .hour = 22, .minute = 58, .repeat = SED_MONTHLY, .month_day = 27});
-            for (int f = 0; f < SED_FACES; f++) {
-                dev.s.clock.face = (uint8_t)f;
+            for (int f = 0; f < sed_face_count; f++) {
+                dev.s.clock.face = sed_faces[f].number;
                 for (int t = 0; t < 8; t++) {
                     dev.s.device.turned = (uint8_t)(t % 4);
                     dev.s.nav.look = t >= 4 ? SED_LOOK_INFO : SED_LOOK_FACE;

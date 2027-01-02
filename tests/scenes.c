@@ -62,33 +62,33 @@ static void main_long_names(void)
     dev_send((sed_event){.type = SED_EV_CLIMATE, .u.climate = {false, 0, 0}});
 }
 
-static void face(sed_face f)
+static void face(int f)
 {
     alarm(true, 7, 0, SED_DAILY, 0);
     dev.s.clock.face = (uint8_t)f;
 }
 
-static void face_12(void) { face(SED_FACE_12); }
-static void face_24(void) { face(SED_FACE_24); }
-static void face_one_12(void) { face(SED_FACE_ONE_12); }
-static void face_one_24(void) { face(SED_FACE_ONE_24); }
+static void face_12(void) { face(NUMBER_HANDS_12); }
+static void face_24(void) { face(NUMBER_HANDS_24); }
+static void face_one_12(void) { face(NUMBER_ONE_HAND_12); }
+static void face_one_24(void) { face(NUMBER_ONE_HAND_24); }
 
 static void face_busy(void)
 {
     main_busy();
     dev.s.clock.hour12 = true;
-    dev.s.clock.face = SED_FACE_12;
+    dev.s.clock.face = NUMBER_HANDS_12;
     dev.s.alert[1].state = SED_ALERT_SNOOZED;
     dev.s.alert[1].until = sed_steady(&dev.s, dev.now) + 9 * MINUTE;
 }
 
-static void face_info(void) { face(SED_FACE_12), dev_press(MINUS); }
+static void face_info(void) { face(NUMBER_HANDS_12), dev_press(MINUS); }
 static void face_busy_info(void) { face_busy(), dev_press(MINUS); }
-static void main_info(void) { face(SED_FACE_DIGITAL), dev_press(MINUS); }
+static void main_info(void) { face(NUMBER_DIGITAL), dev_press(MINUS); }
 static void main_turned(void) { main_busy(), dev.s.device.turned = 2; }
-static void face_turned(void) { face(SED_FACE_24), dev.s.device.turned = 1; }
+static void face_turned(void) { face(NUMBER_HANDS_24), dev.s.device.turned = 1; }
 static void timers_turned(void) { dev.s.device.turned = 3, dev_app(SED_APP_TIMERS); }
-static void face_no_alarm(void) { dev.s.clock.face = SED_FACE_ONE_24; }
+static void face_no_alarm(void) { dev.s.clock.face = NUMBER_ONE_HAND_24; }
 
 static void summer(void)
 {
@@ -99,7 +99,7 @@ static void summer(void)
 }
 
 static void main_summer(void) { summer(); }
-static void face_summer_info(void) { summer(), face(SED_FACE_12), dev_press(MINUS); }
+static void face_summer_info(void) { summer(), face(NUMBER_HANDS_12), dev_press(MINUS); }
 
 static void calendar(void)
 {
@@ -123,7 +123,7 @@ static void face_south(void)
     dev_start(utc_ms(2027, 1, 12, 8, 50, 0)); // the moon is growing
     dev_zone("Australia/Sydney", "Europe/Berlin");
     dev_send((sed_event){.type = SED_EV_CLIMATE, .u.climate = {true, -1240, 100}});
-    dev.s.clock.face = SED_FACE_12;
+    dev.s.clock.face = NUMBER_HANDS_12;
 }
 
 static void main_unset(void) { dev_start_unset(); }

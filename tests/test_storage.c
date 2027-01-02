@@ -60,7 +60,7 @@ static void test_records_of_the_first_simulator(void)
     fix_checksum(n);
     TEST_ASSERT_TRUE(sed_record_read(&s, SED_REC_CLOCK, buf, n));
     TEST_ASSERT_EQUAL(dev.s.clock.home_zone, s.clock.home_zone);
-    TEST_ASSERT_EQUAL(SED_FACE_DIGITAL, s.clock.face);
+    TEST_ASSERT_EQUAL(NUMBER_DIGITAL, s.clock.face);
     n = sed_record_write(&dev.s, SED_REC_DEVICE, buf) - 1;
     fix_checksum(n);
     TEST_ASSERT_TRUE(sed_record_read(&s, SED_REC_DEVICE, buf, n));
