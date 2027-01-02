@@ -1,0 +1,690 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR Sedum contributors
+# This file is distributed under the same license as the Sedum package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Sedum\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: core/src/fields.c
+msgid "Date"
+msgstr ""
+
+#: core/src/fields.c
+msgid "Time"
+msgstr ""
+
+#: core/src/fields.c
+msgid "2nd zone"
+msgstr ""
+
+#: core/src/fields.c
+msgid "Home"
+msgstr ""
+
+#: core/src/fields.c
+msgid "Degrees"
+msgstr ""
+
+#: core/src/fields.c
+msgid "Hours"
+msgstr ""
+
+#: core/src/fields.c
+msgid "Date as"
+msgstr ""
+
+#: core/src/fields.c
+msgid "Week from"
+msgstr ""
+
+#: core/src/fields.c
+msgid "Clock face"
+msgstr ""
+
+#: core/src/fields.c
+msgid "Language"
+msgstr ""
+
+#: core/src/fields.c
+msgid "Rotation"
+msgstr ""
+
+#: core/src/fields.c
+msgid "Update"
+msgstr ""
+
+#: core/src/fields.c
+msgid "Volume"
+msgstr ""
+
+#: core/src/fields.c
+msgid "Power off"
+msgstr ""
+
+#: core/src/fields.c
+msgid "Snooze"
+msgstr ""
+
+#: core/src/fields.c core/src/view.c
+msgid "Timer 1"
+msgstr ""
+
+#: core/src/fields.c core/src/view.c
+msgid "Timer 2"
+msgstr ""
+
+#: core/src/fields.c
+msgid "Length"
+msgstr ""
+
+#: core/src/fields.c core/src/view.c
+msgid "Timer 3"
+msgstr ""
+
+#: core/src/fields.c core/src/view.c
+msgid "Alarm"
+msgstr ""
+
+#: core/src/fields.c
+msgid "Days"
+msgstr ""
+
+#: core/src/fields.c
+msgid "Repeat"
+msgstr ""
+
+#: core/src/fields.c
+msgid "Day"
+msgstr ""
+
+#: core/src/fields.c
+msgid "Delete"
+msgstr ""
+
+#: core/src/fields.c
+msgid "Daily"
+msgstr ""
+
+#: core/src/fields.c
+msgid "Monthly"
+msgstr ""
+
+#: core/src/fields.c
+msgid "On a date"
+msgstr ""
+
+#: core/src/fields.c
+msgid "Once"
+msgstr ""
+
+#: core/src/fields.c
+msgid "Weekdays"
+msgstr ""
+
+#: core/src/fields.c
+msgid "Digital"
+msgstr ""
+
+#: core/src/fields.c
+msgid "Hands, 12 h"
+msgstr ""
+
+#: core/src/fields.c
+msgid "Hands, 24 h"
+msgstr ""
+
+#: core/src/fields.c
+msgid "One hand, 12 h"
+msgstr ""
+
+#: core/src/fields.c
+msgid "One hand, 24 h"
+msgstr ""
+
+#: core/src/fields.c
+msgid "Muted"
+msgstr ""
+
+#: core/src/fields.c
+msgid "By hand"
+msgstr ""
+
+#: core/src/fields.c
+#, c-format
+msgid "%d min"
+msgstr ""
+
+#: core/src/fields.c core/src/view.c
+msgctxt "alarm"
+msgid "Off"
+msgstr ""
+
+#: core/src/fields.c
+msgctxt "alarm"
+msgid "On"
+msgstr ""
+
+#: core/src/fields.c
+msgctxt "day"
+msgid "No"
+msgstr ""
+
+#: core/src/fields.c
+msgctxt "day"
+msgid "Yes"
+msgstr ""
+
+#: core/src/fields.c
+msgid "In shorter months: on the last day"
+msgstr ""
+
+#: core/src/fields.c
+msgid "This moment has passed"
+msgstr ""
+
+#: core/src/fields.c
+msgid "Choose at least one day"
+msgstr ""
+
+#: core/src/tz_data.c
+msgid "Africa"
+msgstr ""
+
+#: core/src/tz_data.c
+msgid "America"
+msgstr ""
+
+#: core/src/tz_data.c
+msgid "Antarctica"
+msgstr ""
+
+#: core/src/tz_data.c
+msgid "Arctic"
+msgstr ""
+
+#: core/src/tz_data.c
+msgid "Asia"
+msgstr ""
+
+#: core/src/tz_data.c
+msgid "Atlantic"
+msgstr ""
+
+#: core/src/tz_data.c
+msgid "Australia"
+msgstr ""
+
+#: core/src/tz_data.c
+msgid "Europe"
+msgstr ""
+
+#: core/src/tz_data.c
+msgid "Indian Ocean"
+msgstr ""
+
+#: core/src/tz_data.c
+msgid "Pacific"
+msgstr ""
+
+#: core/src/tz_data.c
+msgid "UTC"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "month alone"
+msgid "February"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "month alone"
+msgid "January"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "month alone"
+msgid "March"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "month alone"
+msgid "April"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "month alone"
+msgid "June"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "month alone"
+msgid "May"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "month alone"
+msgid "August"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "month alone"
+msgid "July"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "month alone"
+msgid "September"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "month alone"
+msgid "December"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "month alone"
+msgid "November"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "month alone"
+msgid "October"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "month, short"
+msgid "Apr"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "month, short"
+msgid "Feb"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "month, short"
+msgid "Jan"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "month, short"
+msgid "Mar"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "month, short"
+msgid "Aug"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "month, short"
+msgid "Jul"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "month, short"
+msgid "Jun"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "month, short"
+msgid "May"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "month, short"
+msgid "Nov"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "month, short"
+msgid "Oct"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "month, short"
+msgid "Sep"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "month, short"
+msgid "Dec"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "month"
+msgid "April"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "month"
+msgid "February"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "month"
+msgid "January"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "month"
+msgid "March"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "month"
+msgid "August"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "month"
+msgid "July"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "month"
+msgid "June"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "month"
+msgid "May"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "month"
+msgid "December"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "month"
+msgid "November"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "month"
+msgid "October"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "month"
+msgid "September"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "date"
+msgid "{m} {d}"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "date"
+msgid "{m} {d}, {y}"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "weekday"
+msgid "Mon"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "weekday"
+msgid "Tue"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "weekday"
+msgid "Wed"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "weekday"
+msgid "Fri"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "weekday"
+msgid "Sat"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "weekday"
+msgid "Thu"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "weekday"
+msgid "Sun"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "button"
+msgid "HOME"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "button"
+msgid "NEXT"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "button"
+msgid "CALENDAR"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "button"
+msgid "SETUP"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "button"
+msgid "DOWN"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "button"
+msgid "UP"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "button"
+msgid "ADD"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "button"
+msgid "EDIT"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "button"
+msgid "PAUSE"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "button"
+msgid "START"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "button"
+msgid "RESET"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "button"
+msgid "STOP"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "button"
+msgid "LAP"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "button"
+msgid "OLDER"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "button"
+msgid "BACK"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "button"
+msgid "SET"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "button"
+msgid "INFO"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "button"
+msgid "NO"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "button"
+msgid "YES"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "button"
+msgid "SNOOZE"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "button"
+msgid "→TIMER 1"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "button"
+msgid "→TIMER 2"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "button"
+msgid "→TIMER 3"
+msgstr ""
+
+#: core/src/view.c
+msgctxt "button"
+msgid "OK"
+msgstr ""
+
+#: core/src/view.c
+msgid "The clock is not set. Hold SET for 3 seconds."
+msgstr ""
+
+#: core/src/view.c
+msgid "Alarms are inactive"
+msgstr ""
+
+#: core/src/view.c
+msgid "DST"
+msgstr ""
+
+#: core/src/view.c
+msgid "No alarm set"
+msgstr ""
+
+#: core/src/view.c
+msgid "Snoozed"
+msgstr ""
+
+#: core/src/view.c
+#, c-format
+msgid "as of %s"
+msgstr ""
+
+#: core/src/view.c
+#, c-format
+msgid "%d days"
+msgstr ""
+
+#: core/src/view.c
+#, c-format
+msgid "monthly, %d"
+msgstr ""
+
+#: core/src/view.c
+msgid "Alarms"
+msgstr ""
+
+#: core/src/view.c
+msgid "list is full"
+msgstr ""
+
+#: core/src/view.c
+msgid "Add alarm"
+msgstr ""
+
+#: core/src/view.c
+msgid "Add the first alarm"
+msgstr ""
+
+#: core/src/view.c
+msgid "paused"
+msgstr ""
+
+#: core/src/view.c
+msgid "ready"
+msgstr ""
+
+#: core/src/view.c
+msgid "running"
+msgstr ""
+
+#: core/src/view.c
+msgid "Stopwatch"
+msgstr ""
+
+#: core/src/view.c
+msgid "The lap list is full"
+msgstr ""
+
+#: core/src/view.c
+msgid "Time is up"
+msgstr ""
+
+#: core/src/view.c
+msgid "Alarm settings"
+msgstr ""
+
+#: core/src/view.c
+msgid "Settings"
+msgstr ""
+
+#: core/src/view.c
+msgid "Timer settings"
+msgstr ""
+
+#: core/src/view.c
+msgid "Delete this alarm?"
+msgstr ""
+
+#: core/src/view.c
+msgid "Switch off?"
+msgstr ""
+
+#: core/src/view.c
+msgid "Alarms will not ring while it is off."
+msgstr ""
+
+#: core/src/view.c
+msgid "Timers will be cancelled."
+msgstr ""
